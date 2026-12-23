@@ -200,7 +200,7 @@
   const btnSetupContinue = document.getElementById("btnSetupContinue");
   const setupCountdown = document.getElementById("setupCountdown");
   let setupCountdownTimer = null;
-  let setupSecondsLeft = 5;
+  let setupSecondsLeft = 10;
   let setupDone = false;
 
   function stopSetupCountdown() {
@@ -230,7 +230,7 @@
   function resetSetupCountdown() {
     if (setupDone || setupOverlay.hasAttribute("hidden")) return;
     stopSetupCountdown();
-    setupSecondsLeft = 5;
+    setupSecondsLeft = 10;
     if (setupCountdown) setupCountdown.textContent = String(setupSecondsLeft);
     setupCountdownTimer = setInterval(() => {
       setupSecondsLeft -= 1;

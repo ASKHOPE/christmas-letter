@@ -38,6 +38,12 @@
       fontSizeLabel: "Size",
       musicOnLabel: "On",
       musicOffLabel: "Off",
+      shareLabel: "Share",
+      photoLabel: "Photo",
+      toastCopied: "Link copied!",
+      toastPhotoSaving: "Capturing snapshot\u2026",
+      toastPhotoSaved: "Snapshot downloaded!",
+      toastPhotoFail: "Could not capture snapshot",
       sigAria: "Arnold Sujan Katru",
       snowLabels: { gentle: "Snow", flurry: "Flurry", off: "Off" },
       title: [
@@ -80,6 +86,12 @@
       fontSizeLabel: "సైజు",
       musicOnLabel: "ఆన్",
       musicOffLabel: "ఆఫ్",
+      shareLabel: "షేర్",
+      photoLabel: "ఫోటో",
+      toastCopied: "లింక్ కాపీ చేయబడింది!",
+      toastPhotoSaving: "ఫోటో సేవ్ అవుతోంది\u2026",
+      toastPhotoSaved: "ఫోటో డౌన్‌లోడ్ అయింది!",
+      toastPhotoFail: "ఫోటో తీయడం కుదరలేదు",
       sigAria: "ఆర్నాల్డ్ సుజాన్ కట్రు",
       snowLabels: { gentle: "మంచు", flurry: "తుఫాను", off: "ఆఫ్" },
       title: [
@@ -180,6 +192,10 @@
   bgMusic.volume = 0.7;
   const btnMusic = document.getElementById("btnMusic");
   const musicLabel = document.getElementById("musicLabel");
+  const btnShare = document.getElementById("btnShare");
+  const shareLabel = document.getElementById("shareLabel");
+  const btnPhoto = document.getElementById("btnPhoto");
+  const photoLabel = document.getElementById("photoLabel");
   const iconMusicOn = btnMusic.querySelector(".icon-music-on");
   const iconMusicOff = btnMusic.querySelector(".icon-music-off");
 
@@ -452,6 +468,8 @@
     speedTextLabel.textContent = c.speedTextLabel;
     fontSizeLabel.textContent = c.fontSizeLabel;
     musicLabel.textContent = !bgMusic.paused ? c.musicOnLabel : c.musicOffLabel;
+    shareLabel.textContent = c.shareLabel;
+    photoLabel.textContent = c.photoLabel;
     snowLabel.textContent = c.snowLabels[SNOW_MODES[snowModeIdx].key];
     syncSignatureLanguage();
     updatePlayPauseUI();
@@ -1211,6 +1229,86 @@
       bgMusic.pause();
       updateMusicUI(false);
       showToast(CONTENT[currentLang].toastMusic(false));
+    }
+  });
+
+  // ========================================================================
+  // 6c. Share (Copy Site Link) & Photo Mode (Snapshot Without Controls)
+  // ========================================================================
+  function copyTextFallback(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+    return ok;
+  }
+
+  btnShare.addEventListener("click", () => {
+    const url = new URL(window.location.href);
+    url.search = currentLang === "te" ? "?lang=te" : "";
+    const shareUrl = url.toString();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl)
+        .then(() => showToast(CONTENT[currentLang].toastCopied))
+        .catch(() => {
+          copyTextFallback(shareUrl);
+          showToast(CONTENT[currentLang].toastCopied);
+        });
+    } else {
+      copyTextFallback(shareUrl);
+      showToast(CONTENT[currentLang].toastCopied);
+    }
+  });
+
+  let html2canvasPromise = null;
+  function loadHtml2Canvas() {
+    if (window.html2canvas) return Promise.resolve(window.html2canvas);
+    if (html2canvasPromise) return html2canvasPromise;
+    html2canvasPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+      s.crossOrigin = "anonymous";
+      s.onload = () => resolve(window.html2canvas);
+      s.onerror = () => { html2canvasPromise = null; reject(new Error("load failed")); };
+      document.head.appendChild(s);
+    });
+    return html2canvasPromise;
+  }
+
+  btnPhoto.addEventListener("click", async () => {
+    const c = CONTENT[currentLang];
+    const prevCtrlVis = controlsBar.style.visibility;
+    const prevToastClass = toastEl.className;
+    try {
+      const h2c = await loadHtml2Canvas();
+      controlsBar.style.visibility = "hidden";
+      toastEl.classList.remove("show");
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const snap = await h2c(document.body, {
+        useCORS: true,
+        allowTaint: false,
+        scale: Math.min(2, window.devicePixelRatio || 2),
+        backgroundColor: "#64252d",
+        ignoreElements: (el) => el === controlsBar || el === setupOverlay || el === toastEl
+      });
+      const a = document.createElement("a");
+      a.href = snap.toDataURL("image/jpeg", 0.94);
+      a.download = `christmas-letter-${currentLang}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      controlsBar.style.visibility = prevCtrlVis;
+      showToast(c.toastPhotoSaved);
+    } catch (_) {
+      controlsBar.style.visibility = prevCtrlVis;
+      toastEl.className = prevToastClass;
+      showToast(c.toastPhotoFail);
     }
   });
 

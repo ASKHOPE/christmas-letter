@@ -1288,6 +1288,7 @@
     const prevToastClass = toastEl.className;
     const rootStyle = document.documentElement.style;
     isCapturingPhoto = true;
+    document.body.classList.add("capturing-photo");
     rootStyle.setProperty("--par-x", "0px");
     rootStyle.setProperty("--par-y", "0px");
     rootStyle.setProperty("--bg-par-x", "0px");
@@ -1318,6 +1319,7 @@
       toastEl.className = prevToastClass;
       showToast(c.toastPhotoFail);
     } finally {
+      document.body.classList.remove("capturing-photo");
       isCapturingPhoto = false;
     }
   });

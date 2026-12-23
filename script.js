@@ -368,7 +368,11 @@
     }
   }
 
-  function animateSnow(now) {
+  function animateSnow() {
+    if (document.hidden) {
+      rafSnowId = null;
+      return;
+    }
     ctx.clearRect(0, 0, width, height);
     const mode = SNOW_MODES[snowModeIdx];
 
@@ -444,8 +448,11 @@
       }
     }
 
-    requestAnimationFrame(animateSnow);
+    rafSnowId = requestAnimationFrame(animateSnow);
   }
+
+  let rafSnowId = null;
+  let rafParId = null;
 
   // ========================================================================
   // 3. Gentle 3D Card Parallax & Pointer Wind
@@ -465,7 +472,11 @@
   let sheenCurY = 22;
 
   function updateParallax() {
-    if (!prefersReducedMotion) {
+    if (document.hidden) {
+      rafParId = null;
+      return;
+    }
+    if (!prefersReducedMotion && finePointer && width > 820) {
       tiltCurX += (tiltTargetX - tiltCurX) * 0.08;
       tiltCurY += (tiltTargetY - tiltCurY) * 0.08;
       parCurX += (parTargetX - parCurX) * 0.08;
@@ -480,7 +491,7 @@
       cardStage.style.setProperty("--sheen-x", `${sheenCurX.toFixed(1)}%`);
       cardStage.style.setProperty("--sheen-y", `${sheenCurY.toFixed(1)}%`);
     }
-    requestAnimationFrame(updateParallax);
+    rafParId = requestAnimationFrame(updateParallax);
   }
 
   const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -494,7 +505,7 @@
     }
     lastPointerX = e.clientX;
 
-    if (finePointer && width > 720) {
+    if (finePointer && width > 820) {
       const nx = (e.clientX / width - 0.5) * 2;
       const ny = (e.clientY / height - 0.5) * 2;
       tiltTargetY = nx * 2.8;
@@ -518,13 +529,21 @@
     sheenTargetY = 22;
   });
 
-  // Tap/click anywhere outside controls for a magical flurry burst
-  document.addEventListener("pointerdown", (e) => {
+  // Tap/click anywhere outside controls for a flurry burst (using click so mobile scrolling never misfires)
+  document.addEventListener("click", (e) => {
     if (e.target.closest(".controls")) return;
     spawnBurst(e.clientX, e.clientY, 18, false);
     if (!hintFaded) {
       hintFaded = true;
       sceneHint.classList.add("faded");
+    }
+  });
+
+  // Pause animation loops when tab/in-app browser is backgrounded (saves iPhone battery)
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      if (rafSnowId === null) rafSnowId = requestAnimationFrame(animateSnow);
+      if (rafParId === null && finePointer) rafParId = requestAnimationFrame(updateParallax);
     }
   });
 
@@ -594,6 +613,14 @@
     syncFlakeCount();
   });
 
+  // Also handle iOS Safari orientation changes cleanly
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+      resizeCanvas();
+      syncFlakeCount();
+    }, 180);
+  });
+
   // ========================================================================
   // 5. Boot
   // ========================================================================
@@ -603,8 +630,8 @@
   btnSnow.classList.toggle("active", SNOW_MODES[snowModeIdx].active);
   speedLabel.textContent = SPEEDS[speedIdx].label;
 
-  requestAnimationFrame(animateSnow);
-  requestAnimationFrame(updateParallax);
+  rafSnowId = requestAnimationFrame(animateSnow);
+  if (finePointer) rafParId = requestAnimationFrame(updateParallax);
 
   const params = new URLSearchParams(window.location.search);
   const startFull = params.has("full") || prefersReducedMotion;

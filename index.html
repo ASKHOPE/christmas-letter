@@ -6,114 +6,125 @@
   <title>He Had No Crown — A Christmas Letter</title>
   <meta name="description" content="An interactive live Christmas greeting card: He had no crown, yet He was the King of Heaven and Earth. By Arnold Sujan Katru." />
   <meta name="theme-color" content="#4c1f24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Rich link previews for WhatsApp, iMessage, Instagram, Facebook & Slack in-app browsers -->
   <meta property="og:title" content="He Had No Crown — A Christmas Letter" />
   <meta property="og:description" content="He had no crown, yet He was the King of Heaven and Earth. A live handwritten Christmas card by Arnold Sujan Katru." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://askhope.github.io/christmas-letter/" />
+  <meta property="og:image" content="https://askhope.github.io/christmas-letter/assets/og-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A deckle-edged Christmas letter reading He had no crown, yet He was the King of Heaven and Earth, framed by evergreen branches, pinecones, gold ornaments, and warm fairy lights." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="He Had No Crown — A Christmas Letter" />
+  <meta name="twitter:description" content="A live handwritten Christmas card by Arnold Sujan Katru." />
+  <meta name="twitter:image" content="https://askhope.github.io/christmas-letter/assets/og-card.jpg" />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c1f24'/%3E%3Cg stroke='%23f6e4b5' stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3Cpath d='M26 16l6 5 6-5M26 48l6-5 6 5M16 30l7-1-3-7M48 34l-7 1 3 7M16 34l7 1-3 7M48 30l-7-1 3-7'/%3E%3C/g%3E%3C/svg%3E" />
 
   <link rel="preload" as="image" href="assets/linen-bg.jpg" />
   <link rel="preload" as="image" href="assets/paper-texture.jpg" />
   <link rel="preload" as="image" href="assets/garland-tr.jpg" />
-  <link rel="preload" as="image" href="assets/garland-bl.jpg" />
+  <link rel="preload" as="image" href="assets/garland-bl.jpg?v=2" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,600;1,700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body class="lights-on">
   <!-- Ambient warm lighting wash over the seamless burgundy linen tablecloth -->
   <div class="linen-lighting" aria-hidden="true"></div>
 
-  <!-- Interactive snowfall canvas (ambient + cursor wind + click bursts) -->
+  <!-- Interactive snowfall canvas (ambient + cursor wind + tap bursts) -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <main class="scene" aria-label="Christmas Greeting Card">
     <div class="tabletop-frame">
       <div class="card-stage" id="cardStage">
-      <!-- Real soft drop shadow beneath the deckle-edged paper (outside clip-path) -->
-      <div class="card-shadow" aria-hidden="true"></div>
+        <!-- Real soft drop shadow beneath the deckle-edged paper (outside clip-path) -->
+        <div class="card-shadow" aria-hidden="true"></div>
 
-      <!-- Deckle-edged handmade cotton paper letter -->
-      <article class="letter-card" id="letterCard" aria-live="polite" aria-atomic="false">
-        <div class="paper-grain" aria-hidden="true"></div>
-        <div class="paper-sheen" aria-hidden="true"></div>
+        <!-- Deckle-edged handmade cotton paper letter -->
+        <article class="letter-card" id="letterCard" aria-live="polite" aria-atomic="false">
+          <div class="paper-grain" aria-hidden="true"></div>
+          <div class="paper-sheen" aria-hidden="true"></div>
 
-        <header class="letter-header">
-          <h1 class="letter-title" id="letterTitle">
-            <span class="type-target" id="titleLine1"></span><br />
-            <span class="type-target" id="titleLine2"></span>
-          </h1>
+          <header class="letter-header">
+            <h1 class="letter-title" id="letterTitle">
+              <span class="type-target" id="titleLine1"></span><br />
+              <span class="type-target" id="titleLine2"></span>
+            </h1>
 
-          <!-- Exact double-loop infinity filigree divider traced from the original card -->
-          <div class="ornament" id="ornament" aria-hidden="true">
-            <svg viewBox="0 0 540 36" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-              <!-- Tapered left spear line with eyelet -->
-              <path class="orn-draw" pathLength="1" d="M84 18 L206 18" stroke="#9c1c29" stroke-width="1.65" stroke-linecap="round" />
-              <path class="orn-draw" pathLength="1" d="M198 18 C203 13 210 13 214 18 C210 23 203 23 198 18 Z" stroke="#9c1c29" stroke-width="1.5" fill="none" />
-              <!-- Center infinity scroll & diamond -->
-              <path class="orn-draw" pathLength="1" d="M270 9 L278 18 L270 27 L262 18 Z" stroke="#9c1c29" stroke-width="1.55" stroke-linejoin="round" fill="none" />
-              <path class="orn-draw" pathLength="1" d="M266 15 C254 8 242 27 230 27 C221 27 219 22 219 18 C219 14 221 9 230 9 C242 9 254 28 266 21" stroke="#9c1c29" stroke-width="1.55" stroke-linecap="round" fill="none" />
-              <path class="orn-draw" pathLength="1" d="M274 15 C286 8 298 27 310 27 C319 27 321 22 321 18 C321 14 319 9 310 9 C298 9 286 28 274 21" stroke="#9c1c29" stroke-width="1.55" stroke-linecap="round" fill="none" />
-              <!-- Tapered right spear line with eyelet -->
-              <path class="orn-draw" pathLength="1" d="M456 18 L334 18" stroke="#9c1c29" stroke-width="1.65" stroke-linecap="round" />
-              <path class="orn-draw" pathLength="1" d="M342 18 C337 13 330 13 326 18 C330 23 337 23 342 18 Z" stroke="#9c1c29" stroke-width="1.5" fill="none" />
-            </svg>
-          </div>
-        </header>
+            <!-- Exact double-loop infinity filigree divider traced from the original card -->
+            <div class="ornament" id="ornament" aria-hidden="true">
+              <svg viewBox="0 0 540 36" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <path class="orn-draw" pathLength="1" d="M84 18 L206 18" stroke="#9c1c29" stroke-width="1.65" stroke-linecap="round" />
+                <path class="orn-draw" pathLength="1" d="M198 18 C203 13 210 13 214 18 C210 23 203 23 198 18 Z" stroke="#9c1c29" stroke-width="1.5" fill="none" />
+                <path class="orn-draw" pathLength="1" d="M270 9 L278 18 L270 27 L262 18 Z" stroke="#9c1c29" stroke-width="1.55" stroke-linejoin="round" fill="none" />
+                <path class="orn-draw" pathLength="1" d="M266 15 C254 8 242 27 230 27 C221 27 219 22 219 18 C219 14 221 9 230 9 C242 9 254 28 266 21" stroke="#9c1c29" stroke-width="1.55" stroke-linecap="round" fill="none" />
+                <path class="orn-draw" pathLength="1" d="M274 15 C286 8 298 27 310 27 C319 27 321 22 321 18 C321 14 319 9 310 9 C298 9 286 28 274 21" stroke="#9c1c29" stroke-width="1.55" stroke-linecap="round" fill="none" />
+                <path class="orn-draw" pathLength="1" d="M456 18 L334 18" stroke="#9c1c29" stroke-width="1.65" stroke-linecap="round" />
+                <path class="orn-draw" pathLength="1" d="M342 18 C337 13 330 13 326 18 C330 23 337 23 342 18 Z" stroke="#9c1c29" stroke-width="1.5" fill="none" />
+              </svg>
+            </div>
+          </header>
 
-        <div class="letter-body" id="letterBody"></div>
+          <div class="letter-body" id="letterBody"></div>
 
-        <footer class="letter-footer">
-          <div class="signature-wrap" id="signatureWrap" aria-label="Arnold Sujan Katru">
-            <img src="assets/signature.png" alt="Arnold Sujan Katru" class="signature-img" width="345" height="72" decoding="async" />
-            <span class="nib-spark" id="nibSpark" aria-hidden="true"></span>
-          </div>
-        </footer>
+          <footer class="letter-footer">
+            <div class="signature-wrap" id="signatureWrap" aria-label="Arnold Sujan Katru">
+              <img src="assets/signature.png" alt="Arnold Sujan Katru" class="signature-img" width="345" height="72" decoding="async" />
+              <span class="nib-spark" id="nibSpark" aria-hidden="true"></span>
+            </div>
+          </footer>
 
-        <noscript>
-          <div class="noscript-letter">
-            <h1 class="letter-title">He had no crown, yet He was the<br />King of Heaven and Earth.</h1>
-            <p>He was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to Christ Himself.</p>
-            <p>A prince’s birth is celebrated with grandeur, but this Babe had no crib to sleep in and no house to dwell in.</p>
-            <p>Mary and Joseph welcomed Him in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.</p>
-            <p>But the signs began to show.</p>
-            <p>Wise men travelled from afar, bringing gifts and bowing before Him, and the people who called Him the Messiah marked the crowning of a true King, a true Savior, and a true Redeemer. The One who could not withstand the death of someone close to Him wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same Babe of Bethlehem knew what lay ahead of Him.</p>
-            <p>He knew that one day, many who welcomed Him would turn away. He knew that He would be rejected, betrayed, and left to suffer alone. He knew that victory over death and the grave would come at an unimaginable cost of Him bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by Him now inflicted upon him, And O’ how merciful He was to drink from the bitter cup to know how to succor us fully.</p>
-            <p>By paying the price of sin and death, He owned us, and by giving up our sins, we can owe Him.</p>
-            <p>The birth of Christ is silent, warm, and precise, and it is for you, from your loving Heavenly Father.</p>
-            <p>I share these things in the glorious name of Jesus Christ. Amen.</p>
-            <p>If you are reading this letter, I just want you to know that you are someone I have cared for, loved, and been blessed to associate with through Christ. I wish you a very, very Merry Christmas.</p>
-            <div class="signature-wrap revealed"><img src="assets/signature.png" alt="Arnold Sujan Katru" class="signature-img" /></div>
-          </div>
-        </noscript>
-      </article>
+          <noscript>
+            <div class="noscript-letter">
+              <h1 class="letter-title">He had no crown, yet He was the<br />King of Heaven and Earth.</h1>
+              <p>He was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to Christ Himself.</p>
+              <p>A prince’s birth is celebrated with grandeur, but this Babe had no crib to sleep in and no house to dwell in.</p>
+              <p>Mary and Joseph welcomed Him in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.</p>
+              <p>But the signs began to show.</p>
+              <p>Wise men travelled from afar, bringing gifts and bowing before Him, and the people who called Him the Messiah marked the crowning of a true King, a true Savior, and a true Redeemer. The One who could not withstand the death of someone close to Him wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same Babe of Bethlehem knew what lay ahead of Him.</p>
+              <p>He knew that one day, many who welcomed Him would turn away. He knew that He would be rejected, betrayed, and left to suffer alone. He knew that victory over death and the grave would come at an unimaginable cost of Him bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by Him now inflicted upon him, And O’ how merciful He was to drink from the bitter cup to know how to succor us fully.</p>
+              <p>By paying the price of sin and death, He owned us, and by giving up our sins, we can owe Him.</p>
+              <p>The birth of Christ is silent, warm, and precise, and it is for you, from your loving Heavenly Father.</p>
+              <p>I share these things in the glorious name of Jesus Christ. Amen.</p>
+              <p>If you are reading this letter, I just want you to know that you are someone I have cared for, loved, and been blessed to associate with through Christ. I wish you a very, very Merry Christmas.</p>
+              <div class="signature-wrap revealed"><img src="assets/signature.png" alt="Arnold Sujan Katru" class="signature-img" /></div>
+            </div>
+          </noscript>
+        </article>
 
-      <!-- Dissected evergreen pine & cedar corner garlands with live twinkling fairy-light bulbs -->
-      <div class="garland garland-tr" id="garlandTR" aria-hidden="true">
-        <img src="assets/garland-tr.jpg" alt="" class="garland-img garland-img-tr" width="640" height="593" decoding="async" />
-        <span class="bulb" style="left: 29.27%; top: 18.29%; --delay: 0s; --dur: 3.1s;"></span>
-        <span class="bulb" style="left: 67.80%; top: 10.39%; --delay: 1.1s; --dur: 3.7s;"></span>
-        <span class="bulb" style="left: 91.22%; top: 31.84%; --delay: 0.5s; --dur: 2.8s;"></span>
-        <span class="bulb" style="left: 93.05%; top: 81.18%; --delay: 1.8s; --dur: 3.4s;"></span>
+        <!-- Dissected evergreen pine & cedar corner garlands (latest BL fixed with zero paper overlap) -->
+        <div class="garland garland-tr" id="garlandTR" aria-hidden="true">
+          <img src="assets/garland-tr.jpg" alt="" class="garland-img garland-img-tr" width="640" height="593" decoding="async" />
+          <span class="bulb" style="left: 29.27%; top: 18.29%; --delay: 0s; --dur: 3.1s;"></span>
+          <span class="bulb" style="left: 67.80%; top: 10.39%; --delay: 1.1s; --dur: 3.7s;"></span>
+          <span class="bulb" style="left: 91.22%; top: 31.84%; --delay: 0.5s; --dur: 2.8s;"></span>
+          <span class="bulb" style="left: 93.05%; top: 81.18%; --delay: 1.8s; --dur: 3.4s;"></span>
+        </div>
+
+        <div class="garland garland-bl" id="garlandBL" aria-hidden="true">
+          <img src="assets/garland-bl.jpg?v=2" alt="" class="garland-img garland-img-bl" width="620" height="581" decoding="async" />
+          <span class="bulb" style="left: 9.11%; top: 28.38%; --delay: 0.4s; --dur: 3.5s;"></span>
+          <span class="bulb" style="left: 6.84%; top: 58.92%; --delay: 1.6s; --dur: 2.9s;"></span>
+          <span class="bulb" style="left: 31.65%; top: 83.24%; --delay: 0.9s; --dur: 3.8s;"></span>
+          <span class="bulb" style="left: 68.10%; top: 95.27%; --delay: 2.1s; --dur: 3.2s;"></span>
+        </div>
       </div>
 
-      <div class="garland garland-bl" id="garlandBL" aria-hidden="true">
-        <img src="assets/garland-bl.jpg" alt="" class="garland-img garland-img-bl" width="620" height="581" decoding="async" />
-        <span class="bulb" style="left: 9.11%; top: 28.38%; --delay: 0.4s; --dur: 3.5s;"></span>
-        <span class="bulb" style="left: 6.84%; top: 58.92%; --delay: 1.6s; --dur: 2.9s;"></span>
-        <span class="bulb" style="left: 31.65%; top: 83.24%; --delay: 0.9s; --dur: 3.8s;"></span>
-        <span class="bulb" style="left: 68.10%; top: 95.27%; --delay: 2.1s; --dur: 3.2s;"></span>
-      </div>
-      </div>
-
-      <p class="scene-hint" id="sceneHint">Click or tap anywhere for a burst of snow</p>
+      <p class="scene-hint" id="sceneHint">Tap anywhere for a burst of snow</p>
     </div>
   </main>
 
-  <!-- Minimal floating control bar -->
+  <!-- Minimal floating glassmorphic control bar -->
   <nav class="controls" aria-label="Card controls">
     <button type="button" class="ctrl-btn" id="btnPlayPause" title="Pause or resume typing (Space)" aria-label="Pause typing">
       <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -155,6 +166,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js" defer></script>
+  <script src="script.js?v=2" defer></script>
 </body>
 </html>

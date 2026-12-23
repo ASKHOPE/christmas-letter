@@ -899,7 +899,7 @@
       rafParId = null;
       return;
     }
-    if (!prefersReducedMotion && finePointer && width > 820) {
+    if (!prefersReducedMotion) {
       tiltCurX += (tiltTargetX - tiltCurX) * 0.08;
       tiltCurY += (tiltTargetY - tiltCurY) * 0.08;
       parCurX += (parTargetX - parCurX) * 0.08;
@@ -912,14 +912,27 @@
       const rootStyle = document.documentElement.style;
       cardStage.style.setProperty("--tilt-x", `${tiltCurX.toFixed(3)}deg`);
       cardStage.style.setProperty("--tilt-y", `${tiltCurY.toFixed(3)}deg`);
-      cardStage.style.setProperty("--par-x", `${parCurX.toFixed(2)}px`);
-      cardStage.style.setProperty("--par-y", `${parCurY.toFixed(2)}px`);
+      rootStyle.setProperty("--par-x", `${parCurX.toFixed(2)}px`);
+      rootStyle.setProperty("--par-y", `${parCurY.toFixed(2)}px`);
       rootStyle.setProperty("--bg-par-x", `${bgParCurX.toFixed(2)}px`);
       rootStyle.setProperty("--bg-par-y", `${bgParCurY.toFixed(2)}px`);
       cardStage.style.setProperty("--sheen-x", `${sheenCurX.toFixed(1)}%`);
       cardStage.style.setProperty("--sheen-y", `${sheenCurY.toFixed(1)}%`);
     }
     rafParId = requestAnimationFrame(updateParallax);
+  }
+
+  function applyParallaxNormalized(nx, ny) {
+    const cx = Math.max(-1, Math.min(1, nx));
+    const cy = Math.max(-1, Math.min(1, ny));
+    tiltTargetY = cx * 3.0;
+    tiltTargetX = -cy * 2.5;
+    parTargetX = cx * 10.5;
+    parTargetY = cy * 8.0;
+    bgParTargetX = -cx * 18.0;
+    bgParTargetY = -cy * 14.0;
+    sheenTargetX = Math.max(0, Math.min(100, (cx * 0.5 + 0.5) * 100));
+    sheenTargetY = Math.max(0, Math.min(100, (cy * 0.5 + 0.5) * 100));
   }
 
   window.addEventListener("pointermove", (e) => {
@@ -931,19 +944,22 @@
     }
     lastPointerX = e.clientX;
 
-    if (finePointer && width > 820) {
+    if (!prefersReducedMotion && width > 0 && height > 0) {
       const nx = (e.clientX / width - 0.5) * 2;
       const ny = (e.clientY / height - 0.5) * 2;
-      tiltTargetY = nx * 2.6;
-      tiltTargetX = -ny * 2.2;
-      parTargetX = nx * 7.5;
-      parTargetY = ny * 5.5;
-      bgParTargetX = nx * 4.5;
-      bgParTargetY = ny * 3.5;
-      sheenTargetX = Math.max(0, Math.min(100, (e.clientX / width) * 100));
-      sheenTargetY = Math.max(0, Math.min(100, (e.clientY / height) * 100));
+      applyParallaxNormalized(nx, ny);
     }
   }, { passive: true });
+
+  // Gentle gyroscope parallax on mobile devices that fire deviceorientation
+  if (window.DeviceOrientationEvent && !prefersReducedMotion) {
+    window.addEventListener("deviceorientation", (e) => {
+      if (e.gamma === null || e.beta === null) return;
+      const nx = Math.max(-1, Math.min(1, e.gamma / 25));
+      const ny = Math.max(-1, Math.min(1, (e.beta - 35) / 25));
+      applyParallaxNormalized(nx, ny);
+    }, { passive: true });
+  }
 
   window.addEventListener("pointerleave", () => {
     pointerX = -9999;
@@ -1192,7 +1208,7 @@
   speedLabel.textContent = SPEEDS[speedIdx].label;
 
   rafSnowId = requestAnimationFrame(animateSnow);
-  if (finePointer) rafParId = requestAnimationFrame(updateParallax);
+  if (!prefersReducedMotion) rafParId = requestAnimationFrame(updateParallax);
 
   const startFull = params.has("full") || prefersReducedMotion;
   const openMobilePopup = isMobileViewport() && !startFull;

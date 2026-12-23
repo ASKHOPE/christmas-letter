@@ -62,12 +62,24 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 
-  /* Authentic sharpened red woven linen cloth extracted straight from the original photo (#64252d) */
+  /* Authentic deep burgundy base color while .linen-bg carries the sharp parallax weave */
   background-color: #64252d;
-  background-image: url("assets/linen-hd.jpg?v=6");
+}
+
+/* Dedicated oversized fixed parallax layer for high-resolution woven linen cloth */
+.linen-bg {
+  position: fixed;
+  inset: -34px;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #64252d;
+  background-image: url("assets/linen-hd.jpg?v=7");
   background-repeat: repeat;
-  background-size: 256px 256px;
+  background-size: 320px 320px;
   background-position: center;
+  image-rendering: -webkit-optimize-contrast;
+  transform: translate3d(var(--bg-par-x), var(--bg-par-y), 0) scale(1.015);
+  will-change: transform;
 }
 
 /* Soft organic cloth-fold shading & warm top-left key light matching the original photograph */
@@ -106,7 +118,7 @@ body {
   width: clamp(128px, min(30vw, 40dvh), 430px);
   aspect-ratio: 820 / 760;
   transform-origin: top right;
-  transform: scale(1.03) translate3d(var(--bg-par-x), var(--bg-par-y), 0);
+  transform: scale(1.04) translate3d(calc(var(--bg-par-x) * 0.65), calc(var(--bg-par-y) * 0.65), 0);
 }
 
 .garland-bl {
@@ -115,7 +127,7 @@ body {
   width: clamp(124px, min(29vw, 39dvh), 410px);
   aspect-ratio: 790 / 740;
   transform-origin: bottom left;
-  transform: scale(1.03) translate3d(calc(var(--bg-par-x) * -0.9), calc(var(--bg-par-y) * -0.9), 0);
+  transform: scale(1.04) translate3d(calc(var(--bg-par-x) * 0.55), calc(var(--bg-par-y) * 0.55), 0);
 }
 
 .garland-img {
@@ -299,6 +311,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transform: translate3d(var(--par-x), var(--par-y), 0);
+  will-change: transform;
   padding:
     calc(var(--fit) * 44px)
     calc(var(--fit) * 46px)

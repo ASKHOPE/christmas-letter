@@ -955,12 +955,13 @@
   let bgParTargetX = 0, bgParTargetY = 0, bgParCurX = 0, bgParCurY = 0;
   let sheenTargetX = 28, sheenTargetY = 22, sheenCurX = 28, sheenCurY = 22;
 
+  let isCapturingPhoto = false;
   function updateParallax() {
     if (document.hidden) {
       rafParId = null;
       return;
     }
-    if (!prefersReducedMotion) {
+    if (!prefersReducedMotion && !isCapturingPhoto) {
       tiltCurX += (tiltTargetX - tiltCurX) * 0.08;
       tiltCurY += (tiltTargetY - tiltCurY) * 0.08;
       parCurX += (parTargetX - parCurX) * 0.08;
@@ -1285,6 +1286,12 @@
     const c = CONTENT[currentLang];
     const prevCtrlVis = controlsBar.style.visibility;
     const prevToastClass = toastEl.className;
+    const rootStyle = document.documentElement.style;
+    isCapturingPhoto = true;
+    rootStyle.setProperty("--par-x", "0px");
+    rootStyle.setProperty("--par-y", "0px");
+    rootStyle.setProperty("--bg-par-x", "0px");
+    rootStyle.setProperty("--bg-par-y", "0px");
     try {
       const h2c = await loadHtml2Canvas();
       controlsBar.style.visibility = "hidden";
@@ -1309,6 +1316,8 @@
       controlsBar.style.visibility = prevCtrlVis;
       toastEl.className = prevToastClass;
       showToast(c.toastPhotoFail);
+    } finally {
+      isCapturingPhoto = false;
     }
   });
 

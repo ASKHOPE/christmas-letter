@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,600;1,700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <!-- Oversized parallax layer for razor-sharp high-res red woven linen cloth -->
@@ -258,7 +258,7 @@
   <!-- Mobile Welcome Settings Popup (both English & Telugu shown simultaneously) -->
   <div class="setup-overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupHeading" hidden>
     <div class="setup-card">
-      <h2 class="setup-title" id="setupHeading">Settings <span class="setup-sep-dot">·</span> సెట్టింగ్‌లు</h2>
+      <h2 class="setup-title" id="setupHeading">Preferences <span class="setup-sep-dot">·</span> ప్రాధాన్యతలు</h2>
       <p class="setup-sub">Choose your preferences · మీ ప్రాధాన్యతలను ఎంచుకోండి</p>
 
       <div class="setup-group">
@@ -286,7 +286,7 @@
       </div>
 
       <div class="setup-group">
-        <div class="setup-label">Music (70% Loop) · సంగీతం</div>
+        <div class="setup-label">Music · సంగీతం</div>
         <div class="setup-row">
           <button type="button" class="setup-pill active" id="popMusicOn">On · ఆన్</button>
           <button type="button" class="setup-pill" id="popMusicOff">Off · ఆఫ్</button>
@@ -294,13 +294,13 @@
       </div>
 
       <button type="button" class="setup-continue" id="btnSetupContinue">
-        Continue · కొనసాగించు
+        Continue · కొనసాగించు (<span id="setupCountdown">5</span>s)
       </button>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=12" defer></script>
+  <script src="script.js?v=13" defer></script>
 </body>
 </html>

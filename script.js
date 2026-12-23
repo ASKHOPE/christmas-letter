@@ -198,6 +198,49 @@
   const popMusicOn = document.getElementById("popMusicOn");
   const popMusicOff = document.getElementById("popMusicOff");
   const btnSetupContinue = document.getElementById("btnSetupContinue");
+  const setupCountdown = document.getElementById("setupCountdown");
+  let setupCountdownTimer = null;
+  let setupSecondsLeft = 5;
+  let setupDone = false;
+
+  function stopSetupCountdown() {
+    if (setupCountdownTimer !== null) {
+      clearInterval(setupCountdownTimer);
+      setupCountdownTimer = null;
+    }
+  }
+
+  function completeSetup() {
+    if (setupDone) return;
+    setupDone = true;
+    stopSetupCountdown();
+    setupOverlay.setAttribute("hidden", "");
+    setControlsCollapsed(true);
+    if (!musicUserMuted) {
+      bgMusic.volume = 0.7;
+      tryPlayMusic(true);
+    }
+    if (startFull) {
+      finishTyping(true);
+    } else {
+      resetAndStart();
+    }
+  }
+
+  function resetSetupCountdown() {
+    if (setupDone || setupOverlay.hasAttribute("hidden")) return;
+    stopSetupCountdown();
+    setupSecondsLeft = 5;
+    if (setupCountdown) setupCountdown.textContent = String(setupSecondsLeft);
+    setupCountdownTimer = setInterval(() => {
+      setupSecondsLeft -= 1;
+      if (setupSecondsLeft <= 0) {
+        completeSetup();
+      } else if (setupCountdown) {
+        setupCountdown.textContent = String(setupSecondsLeft);
+      }
+    }, 1000);
+  }
 
   const isMobileViewport = () =>
     window.matchMedia("(max-width: 820px), (orientation: landscape) and (max-height: 540px)").matches;
@@ -1063,44 +1106,36 @@
     }
   });
 
-  popLangEn.addEventListener("click", () => { setLanguage("en"); syncPopupPills(); });
-  popLangTe.addEventListener("click", () => { setLanguage("te"); syncPopupPills(); });
-  popSize1x.addEventListener("click", () => applyFontSize(false, false));
-  popSize2x.addEventListener("click", () => applyFontSize(true, false));
+  popLangEn.addEventListener("click", () => { setLanguage("en"); syncPopupPills(); resetSetupCountdown(); });
+  popLangTe.addEventListener("click", () => { setLanguage("te"); syncPopupPills(); resetSetupCountdown(); });
+  popSize1x.addEventListener("click", () => { applyFontSize(false, false); resetSetupCountdown(); });
+  popSize2x.addEventListener("click", () => { applyFontSize(true, false); resetSetupCountdown(); });
   popSpeed1x.addEventListener("click", () => {
     speedIdx = 0;
     speedLabel.textContent = SPEEDS[speedIdx].label;
     syncPopupPills();
+    resetSetupCountdown();
   });
   popSpeed2x.addEventListener("click", () => {
     speedIdx = 1;
     speedLabel.textContent = SPEEDS[speedIdx].label;
     syncPopupPills();
+    resetSetupCountdown();
   });
   popMusicOn.addEventListener("click", () => {
     musicUserMuted = false;
     syncPopupPills();
+    resetSetupCountdown();
   });
   popMusicOff.addEventListener("click", () => {
     musicUserMuted = true;
     bgMusic.pause();
     updateMusicUI(false);
     syncPopupPills();
+    resetSetupCountdown();
   });
 
-  btnSetupContinue.addEventListener("click", () => {
-    setupOverlay.setAttribute("hidden", "");
-    setControlsCollapsed(true);
-    if (!musicUserMuted) {
-      bgMusic.volume = 0.7;
-      tryPlayMusic(true);
-    }
-    if (startFull) {
-      finishTyping(true);
-    } else {
-      resetAndStart();
-    }
-  });
+  btnSetupContinue.addEventListener("click", completeSetup);
 
   btnSnow.addEventListener("click", () => {
     snowModeIdx = (snowModeIdx + 1) % SNOW_MODES.length;
@@ -1224,6 +1259,7 @@
   if (openMobilePopup) {
     setupOverlay.removeAttribute("hidden");
     updatePlayPauseUI();
+    resetSetupCountdown();
   } else {
     // Attempt background music auto-play 2 seconds after the site opens (at 70% volume)
     setTimeout(() => tryPlayMusic(false), 2000);

@@ -26,7 +26,6 @@
       toastFull: "Showing full letter",
       toastSpeed: (l) => `Speed: ${l}`,
       toastSnow: (l) => (l ? `Snow: ${l}` : "Snow paused"),
-      toastLights: (on) => (on ? "Fairy lights on" : "Fairy lights off"),
       playLabel: "Play",
       pauseLabel: "Pause",
       resumeLabel: "Resume",
@@ -63,7 +62,6 @@
       toastFull: "పూర్తి లేఖ చూపుతోంది",
       toastSpeed: (l) => `వేగం: ${l}`,
       toastSnow: (l) => (l ? `మంచు: ${l}` : "మంచు ఆపివేయబడింది"),
-      toastLights: (on) => (on ? "దీపాలు ఆన్" : "దీపాలు ఆఫ్"),
       playLabel: "ప్లే",
       pauseLabel: "ఆపు",
       resumeLabel: "సాగించు",
@@ -137,12 +135,12 @@
   const letterBody = document.getElementById("letterBody");
   const toastEl = document.getElementById("toast");
 
+  const sigImg = document.getElementById("sigImg");
   const sigPathEls = Array.from(document.querySelectorAll("#sigMaskPaths path"));
   const sigNib = document.getElementById("sigNib");
 
-  const btnLang = document.getElementById("btnLang");
-  const langCode = document.getElementById("langCode");
-  const langLabel = document.getElementById("langLabel");
+  const btnLangEn = document.getElementById("btnLangEn");
+  const btnLangTe = document.getElementById("btnLangTe");
   const btnPlayPause = document.getElementById("btnPlayPause");
   const playPauseLabel = document.getElementById("playPauseLabel");
   const iconPause = btnPlayPause.querySelector(".icon-pause");
@@ -156,8 +154,6 @@
   const speedTextLabel = document.getElementById("speedTextLabel");
   const btnSnow = document.getElementById("btnSnow");
   const snowLabel = document.getElementById("snowLabel");
-  const btnLights = document.getElementById("btnLights");
-  const lightsLabel = document.getElementById("lightsLabel");
 
   // Create 10 reusable paragraph elements up front
   const pNodes = CONTENT.en.paragraphs.map(() => {
@@ -199,25 +195,33 @@
 
   function resetSignature() {
     stopSigAnim();
+    // Hide the signature image & every stroke path so zero round-cap dots appear early!
+    sigImg.style.opacity = "0";
+    sigImg.style.visibility = "hidden";
     sigPathEls.forEach((el, i) => {
+      el.style.visibility = "hidden";
       el.style.strokeDashoffset = `${sigLengths[i]}`;
     });
   }
 
   function revealSignatureInstant() {
     stopSigAnim();
+    sigImg.style.opacity = "1";
+    sigImg.style.visibility = "visible";
     sigPathEls.forEach((el) => {
+      el.style.visibility = "visible";
       el.style.strokeDashoffset = "0";
     });
   }
 
   function animateSignatureWrite() {
     resetSignature();
+    sigImg.style.opacity = "1";
+    sigImg.style.visibility = "visible";
     sigStartTime = performance.now();
 
     function frame(now) {
       const t = Math.min(1, (now - sigStartTime) / SIG_DRAW_MS);
-      // Gentle natural ease across the whole signature
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       let targetDist = eased * sigTotalLen;
 
@@ -226,14 +230,18 @@
       for (let i = 0; i < sigPathEls.length; i++) {
         const len = sigLengths[i];
         if (targetDist >= len) {
+          sigPathEls[i].style.visibility = "visible";
           sigPathEls[i].style.strokeDashoffset = "0";
           targetDist -= len;
         } else if (targetDist > 0) {
+          sigPathEls[i].style.visibility = "visible";
           sigPathEls[i].style.strokeDashoffset = `${len - targetDist}`;
           activeEl = sigPathEls[i];
           activeLocal = targetDist;
           targetDist = 0;
         } else {
+          // Keep unstarted strokes hidden so stroke-linecap="round" never paints a stray dot
+          sigPathEls[i].style.visibility = "hidden";
           sigPathEls[i].style.strokeDashoffset = `${len}`;
         }
       }
@@ -306,13 +314,14 @@
     const c = CONTENT[currentLang];
     document.documentElement.lang = c.htmlLang;
     document.title = c.pageTitle;
-    langCode.textContent = c.switchBtnCode;
-    langLabel.textContent = c.switchBtnLabel;
-    btnLang.setAttribute("aria-label", c.switchAria);
+    const isEn = currentLang === "en";
+    btnLangEn.classList.toggle("active", isEn);
+    btnLangEn.setAttribute("aria-pressed", String(isEn));
+    btnLangTe.classList.toggle("active", !isEn);
+    btnLangTe.setAttribute("aria-pressed", String(!isEn));
     replayLabel.textContent = c.replayLabel;
     fullLabel.textContent = c.fullLabel;
     speedTextLabel.textContent = c.speedTextLabel;
-    lightsLabel.textContent = c.lightsLabel;
     snowLabel.textContent = c.snowLabels[SNOW_MODES[snowModeIdx].key];
     updatePlayPauseUI();
   }
@@ -576,7 +585,7 @@
   let rafParId = null;
 
   function resizeCanvas() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -829,8 +838,9 @@
   // ========================================================================
   // 6. Controls (no keyboard shortcuts bound)
   // ========================================================================
-  btnLang.addEventListener("click", () => {
-    currentLang = currentLang === "en" ? "te" : "en";
+  function setLanguage(lang) {
+    if (currentLang === lang) return;
+    currentLang = lang;
     applyLangChrome();
     if (isFinished) {
       fitCard();
@@ -839,7 +849,10 @@
       resetAndStart();
     }
     showToast(CONTENT[currentLang].toastSwitched);
-  });
+  }
+
+  btnLangEn.addEventListener("click", () => setLanguage("en"));
+  btnLangTe.addEventListener("click", () => setLanguage("te"));
 
   btnPlayPause.addEventListener("click", togglePause);
 
@@ -866,12 +879,6 @@
     btnSnow.classList.toggle("active", mode.active);
     syncFlakeCount();
     showToast(CONTENT[currentLang].toastSnow(mode.active ? snowLabel.textContent : ""));
-  });
-
-  btnLights.addEventListener("click", () => {
-    const on = document.body.classList.toggle("lights-on");
-    btnLights.classList.toggle("active", on);
-    showToast(CONTENT[currentLang].toastLights(on));
   });
 
   window.addEventListener("resize", () => {

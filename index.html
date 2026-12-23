@@ -26,25 +26,23 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c1f24'/%3E%3Cg stroke='%23f6e4b5' stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3Cpath d='M26 16l6 5 6-5M26 48l6-5 6 5M16 30l7-1-3-7M48 34l-7 1 3 7M16 34l7 1-3 7M48 30l-7-1 3-7'/%3E%3C/g%3E%3C/svg%3E" />
 
-  <link rel="preload" as="image" href="assets/linen-bg.jpg" />
-  <link rel="preload" as="image" href="assets/paper-texture.jpg" />
-  <link rel="preload" as="image" href="assets/garland-tr.jpg" />
-  <link rel="preload" as="image" href="assets/garland-bl.jpg?v=2" />
+  <link rel="preload" as="image" href="assets/garland-tr.jpg?v=5" />
+  <link rel="preload" as="image" href="assets/garland-bl.jpg?v=5" />
   <link rel="preload" as="image" href="assets/signature.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,600;1,700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
-<body class="lights-on">
-  <!-- Unified seamless burgundy linen directional lighting -->
+<body>
+  <!-- Native vector woven burgundy linen folds & directional key lighting -->
   <div class="linen-lighting" aria-hidden="true"></div>
 
-  <!-- Dynamic corner decorations pinned flush to the screen edges -->
+  <!-- Dynamic full-resolution corner decorations pinned flush to the screen edges -->
   <div class="garland garland-tr" id="garlandTR" aria-hidden="true">
-    <img src="assets/garland-tr.jpg" alt="" class="garland-img garland-img-tr" width="640" height="593" decoding="async" />
+    <img src="assets/garland-tr.jpg?v=5" alt="" class="garland-img garland-img-tr" width="820" height="760" decoding="async" />
     <span class="bulb" style="left: 29.27%; top: 18.29%; --delay: 0s; --dur: 3.1s;"></span>
     <span class="bulb" style="left: 67.80%; top: 10.39%; --delay: 1.1s; --dur: 3.7s;"></span>
     <span class="bulb" style="left: 91.22%; top: 31.84%; --delay: 0.5s; --dur: 2.8s;"></span>
@@ -52,17 +50,17 @@
   </div>
 
   <div class="garland garland-bl" id="garlandBL" aria-hidden="true">
-    <img src="assets/garland-bl.jpg?v=2" alt="" class="garland-img garland-img-bl" width="620" height="581" decoding="async" />
+    <img src="assets/garland-bl.jpg?v=5" alt="" class="garland-img garland-img-bl" width="790" height="740" decoding="async" />
     <span class="bulb" style="left: 9.11%; top: 28.38%; --delay: 0.4s; --dur: 3.5s;"></span>
     <span class="bulb" style="left: 6.84%; top: 58.92%; --delay: 1.6s; --dur: 2.9s;"></span>
     <span class="bulb" style="left: 31.65%; top: 83.24%; --delay: 0.9s; --dur: 3.8s;"></span>
     <span class="bulb" style="left: 68.10%; top: 95.27%; --delay: 2.1s; --dur: 3.2s;"></span>
   </div>
 
-  <!-- Interactive snowfall canvas layered BEHIND the letter note so snow never falls over the text -->
+  <!-- Interactive high-DPI snowfall canvas strictly BEHIND the letter note -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- Zero-scroll centered letter stage (with dedicated right gutter for vertical controls) -->
+  <!-- Zero-scroll centered letter stage with dedicated right-side control gutter -->
   <main class="scene" aria-label="Christmas Greeting Card">
     <div class="card-stage" id="cardStage">
       <div class="card-shadow" aria-hidden="true"></div>
@@ -94,7 +92,7 @@
         <div class="letter-body" id="letterBody"></div>
 
         <footer class="letter-footer">
-          <!-- True stroke-by-stroke SVG calligraphy mask over the real handwritten signature -->
+          <!-- True stroke-by-stroke SVG calligraphy mask (zero premature dots) -->
           <div class="signature-wrap" id="signatureWrap" role="img" aria-label="Arnold Sujan Katru">
             <svg viewBox="0 0 345 72" class="signature-svg" xmlns="http://www.w3.org/2000/svg" focusable="false">
               <defs>
@@ -105,28 +103,22 @@
                 </radialGradient>
                 <mask id="sigMask" maskUnits="userSpaceOnUse" x="0" y="0" width="345" height="72">
                   <g fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" id="sigMaskPaths">
-                    <!-- A main leg & crossbar -->
                     <path d="M 24 52 C 33 38 45 21 53 11 L 51 54" />
                     <path d="M 19 37 C 32 34 46 33 58 32" />
-                    <!-- r, n, o, l, d -->
                     <path d="M 60 31 L 57 46 M 59 38 C 61 32 67 31 70 33" />
                     <path d="M 70 32 L 67 45 C 70 37 76 30 80 33 C 81 35 79 42 80 45 C 82 46 86 43 88 39" />
                     <path d="M 96 33 C 89 32 84 40 87 45 C 90 48 96 44 98 38 C 99 34 97 32 95 33 C 96 38 100 39 104 35" />
                     <path d="M 103 36 C 109 28 115 16 114 12 C 112 10 106 20 104 34 C 103 42 105 47 110 45 C 114 44 117 39 120 36" />
                     <path d="M 127 33 C 120 32 115 40 118 45 C 120 47 125 43 128 36 C 131 26 135 15 134 12 C 132 11 128 22 126 36 C 125 43 128 47 132 45 C 136 44 139 39 142 36" />
-                    <!-- S -->
                     <path d="M 161 23 C 168 18 168 11 160 11 C 151 11 145 21 151 28 C 156 33 166 36 163 44 C 160 52 146 53 141 47 C 139 42 146 37 161 40" />
-                    <!-- u, j + dot, a, n -->
                     <path d="M 171 32 C 168 38 166 44 171 45 C 175 46 180 39 182 32 L 179 45 C 181 46 186 43 189 39" />
                     <path d="M 191 32 C 187 44 182 57 177 65 C 172 70 166 66 170 57 C 174 49 187 42 197 37" />
                     <path d="M 189 24 L 190 25" />
                     <path d="M 206 34 C 199 32 193 39 195 45 C 198 48 204 43 207 35 L 205 45 C 208 46 212 43 215 39" />
                     <path d="M 215 32 L 212 45 C 215 38 221 31 224 33 C 226 35 223 42 224 45 C 226 46 231 43 233 39" />
-                    <!-- K stem, upper arm, lower kick -->
                     <path d="M 249 12 C 245 25 241 39 238 52" />
                     <path d="M 268 12 C 260 22 250 30 242 35" />
                     <path d="M 243 34 C 249 41 256 48 265 52" />
-                    <!-- a, t stem & crossbar, r, u -->
                     <path d="M 275 34 C 268 32 262 39 264 45 C 267 48 273 43 276 35 L 274 45 C 277 46 281 43 283 39" />
                     <path d="M 288 18 C 285 28 281 38 280 44 C 281 46 286 44 290 40" />
                     <path d="M 274 26 C 281 25 291 25 299 25" />
@@ -135,7 +127,7 @@
                   </g>
                 </mask>
               </defs>
-              <image href="assets/signature.png" x="0" y="0" width="345" height="72" mask="url(#sigMask)" />
+              <image id="sigImg" href="assets/signature.png" x="0" y="0" width="345" height="72" mask="url(#sigMask)" style="opacity:0;visibility:hidden;" />
               <circle id="sigNib" cx="24" cy="52" r="9" fill="url(#nibGlow)" opacity="0" />
             </svg>
           </div>
@@ -163,9 +155,14 @@
 
   <!-- Vertically stacked glassmorphic controls docked cleanly on the right edge -->
   <nav class="controls" id="controlsBar" aria-label="Card controls">
-    <button type="button" class="ctrl-btn lang-btn" id="btnLang" title="Switch language (English / Telugu)" aria-label="Switch to Telugu">
-      <span class="lang-code" id="langCode">తె</span>
-      <span class="ctrl-label" id="langLabel">తెలుగు</span>
+    <button type="button" class="ctrl-btn lang-btn active" id="btnLangEn" title="English" aria-label="Read in English" aria-pressed="true">
+      <span class="lang-code">EN</span>
+      <span class="ctrl-label">English</span>
+    </button>
+
+    <button type="button" class="ctrl-btn lang-btn" id="btnLangTe" title="తెలుగు" aria-label="Read in Telugu" aria-pressed="false">
+      <span class="lang-code">తె</span>
+      <span class="ctrl-label">తెలుగు</span>
     </button>
 
     <span class="ctrl-sep" aria-hidden="true"></span>
@@ -197,15 +194,10 @@
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/></svg>
       <span class="ctrl-label" id="snowLabel">Snow</span>
     </button>
-
-    <button type="button" class="ctrl-btn active" id="btnLights" title="Toggle fairy lights twinkle" aria-label="Fairy lights">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2z"/></svg>
-      <span class="ctrl-label" id="lightsLabel">Lights</span>
-    </button>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=4" defer></script>
+  <script src="script.js?v=5" defer></script>
 </body>
 </html>

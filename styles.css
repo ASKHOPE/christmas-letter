@@ -1085,10 +1085,13 @@ html[lang="te"] .ctrl-label {
   .controls {
     right: max(8px, calc(env(safe-area-inset-right) + 4px));
     bottom: max(10px, calc(env(safe-area-inset-bottom) + 6px));
-    width: 44px;
-    padding: 5px 4px;
+    width: 74px;
+    padding: 6px 5px;
     gap: 2px;
-    border-radius: 20px;
+    border-radius: 22px;
+  }
+  html[lang="te"] .controls:not(.collapsed) {
+    width: 92px;
   }
   .controls.collapsed {
     width: 44px;
@@ -1096,12 +1099,9 @@ html[lang="te"] .ctrl-label {
     border-radius: 999px;
   }
   .ctrl-btn {
-    min-height: 29px;
-    padding: 3px 2px;
+    min-height: 36px;
+    padding: 4px 3px;
     border-radius: 12px;
-  }
-  .ctrl-label {
-    display: none;
   }
   .ctrl-sep {
     margin: 1px auto;
@@ -1152,10 +1152,13 @@ html[lang="te"] .ctrl-label {
   .controls {
     right: max(10px, calc(env(safe-area-inset-right) + 8px));
     bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
-    width: 48px;
-    padding: 6px 4px;
+    width: 74px;
+    padding: 8px 6px;
     gap: 3px;
-    border-radius: 24px;
+    border-radius: 26px;
+  }
+  html[lang="te"] .controls:not(.collapsed) {
+    width: 92px;
   }
   .controls.collapsed {
     width: 46px;
@@ -1163,18 +1166,15 @@ html[lang="te"] .ctrl-label {
     border-radius: 999px;
   }
   .ctrl-btn {
-    min-height: 34px;
-    padding: 4px 2px;
-    border-radius: 12px;
-  }
-  .ctrl-label {
-    display: none;
+    min-height: 40px;
+    padding: 5px 4px;
+    border-radius: 14px;
   }
   .lang-code {
     font-size: 0.85rem;
   }
   .speed-badge {
-    font-size: 0.74rem;
+    font-size: 0.78rem;
   }
   .ctrl-sep {
     margin: 2px auto;

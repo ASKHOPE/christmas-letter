@@ -40,6 +40,7 @@
       musicOffLabel: "Off",
       shareLabel: "Share",
       photoLabel: "Photo",
+      hideLabel: "Hide",
       toastCopied: "Link copied!",
       toastPhotoSaving: "Capturing snapshot\u2026",
       toastPhotoSaved: "Snapshot downloaded!",
@@ -88,6 +89,7 @@
       musicOffLabel: "ఆఫ్",
       shareLabel: "షేర్",
       photoLabel: "ఫోటో",
+      hideLabel: "దాచు",
       toastCopied: "లింక్ కాపీ చేయబడింది!",
       toastPhotoSaving: "ఫోటో సేవ్ అవుతోంది\u2026",
       toastPhotoSaved: "ఫోటో డౌన్‌లోడ్ అయింది!",
@@ -196,6 +198,8 @@
   const shareLabel = document.getElementById("shareLabel");
   const btnPhoto = document.getElementById("btnPhoto");
   const photoLabel = document.getElementById("photoLabel");
+  const btnHideControls = document.getElementById("btnHideControls");
+  const hideLabel = document.getElementById("hideLabel");
   const iconMusicOn = btnMusic.querySelector(".icon-music-on");
   const iconMusicOff = btnMusic.querySelector(".icon-music-off");
 
@@ -470,6 +474,7 @@
     musicLabel.textContent = !bgMusic.paused ? c.musicOnLabel : c.musicOffLabel;
     shareLabel.textContent = c.shareLabel;
     photoLabel.textContent = c.photoLabel;
+    hideLabel.textContent = c.hideLabel;
     snowLabel.textContent = c.snowLabels[SNOW_MODES[snowModeIdx].key];
     syncSignatureLanguage();
     updatePlayPauseUI();
@@ -681,10 +686,10 @@
       return h <= availH && l1 <= 1 && l2 <= 1;
     };
 
-    let lo = 0.36;
+    let lo = 0.28;
     let hi = 1.16;
     if (!fitsAt(lo)) {
-      rootStyle.setProperty("--fit", "0.35");
+      rootStyle.setProperty("--fit", "0.27");
     } else {
       for (let i = 0; i < 12; i++) {
         const mid = (lo + hi) * 0.5;
@@ -1031,16 +1036,16 @@
     sheenTargetX = 28; sheenTargetY = 22;
   });
 
-  // Tap/click on the burgundy backdrop (outside the note & controls) bursts snow
+  // Tap/click on the burgundy backdrop (outside the note, controls & popup) bursts snow
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".controls") || e.target.closest(".letter-card")) return;
+    if (e.target.closest(".controls") || e.target.closest(".letter-card") || e.target.closest("#setupOverlay")) return;
     spawnBurst(e.clientX, e.clientY, 20);
   });
 
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       if (rafSnowId === null) rafSnowId = requestAnimationFrame(animateSnow);
-      if (rafParId === null && finePointer) rafParId = requestAnimationFrame(updateParallax);
+      if (rafParId === null && !prefersReducedMotion) rafParId = requestAnimationFrame(updateParallax);
     }
   });
 
@@ -1057,6 +1062,7 @@
     } else {
       resetAndStart();
     }
+    syncPopupPills();
     showToast(CONTENT[currentLang].toastSwitched);
   }
 
@@ -1267,59 +1273,547 @@
     }
   });
 
-  let html2canvasPromise = null;
-  function loadHtml2Canvas() {
-    if (window.html2canvas) return Promise.resolve(window.html2canvas);
-    if (html2canvasPromise) return html2canvasPromise;
-    html2canvasPromise = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
-      s.crossOrigin = "anonymous";
-      s.onload = () => resolve(window.html2canvas);
-      s.onerror = () => { html2canvasPromise = null; reject(new Error("load failed")); };
-      document.head.appendChild(s);
+  // Native zero-dependency high-res Canvas 2D A4 snapshot renderer
+  // Matches the live card faithfully: zero green mask boxes, zero shadow seams,
+  // true deckle-edged paper, filigree divider, bold crimson Christ words & signature!
+  const DECKLE_POLY = [
+    [0.0000,0.0047],[0.0300,0.0055],[0.0600,0.0047],[0.0899,0.0047],[0.1199,0.0055],[0.1499,0.0047],[0.1799,0.0047],
+    [0.2099,0.0063],[0.2398,0.0055],[0.2698,0.0055],[0.2998,0.0047],[0.3298,0.0047],[0.3597,0.0055],[0.3897,0.0047],
+    [0.4197,0.0047],[0.4497,0.0039],[0.4797,0.0047],[0.5096,0.0055],[0.5396,0.0055],[0.5696,0.0055],[0.5996,0.0055],
+    [0.6296,0.0008],[0.6595,0.0068],[0.6895,0.0085],[0.7195,0.0028],[0.7495,0.0055],[0.7794,0.0047],[0.8094,0.0055],
+    [0.8394,0.0092],[0.8694,0.0055],[0.8994,0.0047],[0.9293,0.0047],[0.9593,0.0072],[0.9893,0.0098],
+    [0.9937,0.0255],[0.9894,0.0525],[0.9905,0.0796],[0.9915,0.1066],[0.9926,0.1337],[0.9926,0.1607],
+    [0.9915,0.1877],[0.9937,0.2148],[0.9937,0.2418],[0.9926,0.2689],[0.9937,0.2959],[0.9926,0.3230],
+    [0.9937,0.3500],[0.9958,0.3771],[0.9937,0.4041],[0.9937,0.4312],[0.9937,0.4582],[0.9937,0.4853],
+    [0.9937,0.5123],[0.9937,0.5394],[0.9937,0.5664],[0.9947,0.5935],[0.9947,0.6205],[0.9937,0.6476],
+    [0.9937,0.6746],[0.9958,0.7017],[0.9937,0.7287],[0.9947,0.7558],[0.9958,0.7828],[0.9947,0.8099],
+    [0.9947,0.8369],[0.9958,0.8640],[0.9958,0.8910],[0.9947,0.9181],[0.9958,0.9451],[0.9947,0.9722],
+    [0.9947,0.9978],
+    [0.9700,0.9953],[0.9400,0.9945],[0.9101,0.9953],[0.8801,0.9953],[0.8501,0.9953],[0.8201,0.9968],
+    [0.7901,0.9961],[0.7602,0.9976],[0.7302,0.9961],[0.7002,0.9953],[0.6702,0.9953],[0.6403,0.9945],
+    [0.6103,0.9961],[0.5803,0.9968],[0.5503,0.9961],[0.5203,0.9953],[0.4904,0.9968],[0.4604,0.9961],
+    [0.4304,0.9968],[0.4004,0.9953],[0.3704,0.9953],[0.3405,0.9945],[0.3105,0.9961],[0.2805,0.9961],
+    [0.2505,0.9953],[0.2206,0.9953],[0.1906,0.9945],[0.1606,0.9937],[0.1306,0.9929],[0.1006,0.9953],
+    [0.0707,0.9953],[0.0407,0.9895],[0.0107,0.9953],
+    [0.0125,0.9745],[0.0074,0.9475],[0.0074,0.9204],[0.0063,0.8934],[0.0063,0.8663],[0.0053,0.8393],
+    [0.0063,0.8123],[0.0053,0.7852],[0.0074,0.7582],[0.0074,0.7311],[0.0074,0.7041],[0.0074,0.6770],
+    [0.0074,0.6500],[0.0053,0.6229],[0.0053,0.5959],[0.0053,0.5688],[0.0074,0.5418],[0.0063,0.5147],
+    [0.0042,0.4877],[0.0042,0.4606],[0.0063,0.4336],[0.0053,0.4065],[0.0063,0.3795],[0.0085,0.3524],
+    [0.0074,0.3254],[0.0063,0.2983],[0.0063,0.2713],[0.0063,0.2442],[0.0063,0.2172],[0.0063,0.1901],
+    [0.0063,0.1631],[0.0085,0.1360],[0.0053,0.1090],[0.0063,0.0819],[0.0074,0.0549],[0.0085,0.0278],[0.0100,0.0025]
+  ];
+
+  const ORNAMENT_PATHS = [
+    { d: "M84 18 L206 18", w: 1.65 },
+    { d: "M198 18 C203 13 210 13 214 18 C210 23 203 23 198 18 Z", w: 1.5 },
+    { d: "M270 9 L278 18 L270 27 L262 18 Z", w: 1.55 },
+    { d: "M266 15 C254 8 242 27 230 27 C221 27 219 22 219 18 C219 14 221 9 230 9 C242 9 254 28 266 21", w: 1.55 },
+    { d: "M274 15 C286 8 298 27 310 27 C319 27 321 22 321 18 C321 14 319 9 310 9 C298 9 286 28 274 21", w: 1.55 },
+    { d: "M456 18 L334 18", w: 1.65 },
+    { d: "M342 18 C337 13 330 13 326 18 C330 23 337 23 342 18 Z", w: 1.5 }
+  ];
+
+  function loadImgAsset(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error(`Failed to load ${src}`));
+      img.src = src;
     });
-    return html2canvasPromise;
   }
 
-  btnPhoto.addEventListener("click", async () => {
-    const c = CONTENT[currentLang];
-    const prevCtrlVis = controlsBar.style.visibility;
-    const prevToastClass = toastEl.className;
-    const rootStyle = document.documentElement.style;
-    isCapturingPhoto = true;
-    document.body.classList.add("capturing-photo");
-    rootStyle.setProperty("--par-x", "0px");
-    rootStyle.setProperty("--par-y", "0px");
-    rootStyle.setProperty("--bg-par-x", "0px");
-    rootStyle.setProperty("--bg-par-y", "0px");
-    try {
-      const h2c = await loadHtml2Canvas();
-      controlsBar.style.visibility = "hidden";
-      toastEl.classList.remove("show");
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const hiResScale = window.innerWidth <= 820 ? 4 : 3;
-      const snap = await h2c(document.body, {
-        useCORS: true,
-        allowTaint: false,
-        scale: hiResScale,
-        backgroundColor: "#64252d",
-        ignoreElements: (el) => el === controlsBar || el === setupOverlay || el === toastEl
+  function drawEllipseRadial(c, cx, cy, rx, ry, stops) {
+    c.save();
+    c.translate(cx, cy);
+    c.scale(rx, ry);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (const [offset, color] of stops) g.addColorStop(offset, color);
+    c.fillStyle = g;
+    c.fillRect(-cx / rx - 1, -cy / ry - 1, (c.canvas.width / rx) + 2, (c.canvas.height / ry) + 2);
+    c.restore();
+  }
+
+  function drawMaskedGarland(c, img, mask, dx, dy, dw, dh, bulbs, glint) {
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.round(dw));
+    off.height = Math.max(1, Math.round(dh));
+    const oc = off.getContext("2d");
+    oc.drawImage(img, 0, 0, off.width, off.height);
+    oc.globalCompositeOperation = "destination-in";
+    oc.drawImage(mask, 0, 0, off.width, off.height);
+    oc.globalCompositeOperation = "source-over";
+
+    c.save();
+    c.shadowColor = "rgba(18, 3, 5, 0.48)";
+    c.shadowBlur = 46;
+    c.shadowOffsetX = 0;
+    c.shadowOffsetY = 20;
+    c.drawImage(off, dx, dy, dw, dh);
+    c.restore();
+
+    // Warm fairy-light bulb halos matching .bulb screen blending
+    c.save();
+    c.globalCompositeOperation = "screen";
+    const bulbR = dw * 0.082;
+    for (const [bx, by] of bulbs) {
+      const px = dx + bx * dw;
+      const py = dy + by * dh;
+      const g = c.createRadialGradient(px, py, 0, px, py, bulbR);
+      g.addColorStop(0.0, "rgba(255, 250, 224, 0.96)");
+      g.addColorStop(0.22, "rgba(255, 214, 128, 0.62)");
+      g.addColorStop(0.48, "rgba(255, 174, 66, 0.24)");
+      g.addColorStop(0.76, "rgba(255, 174, 66, 0)");
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(px, py, bulbR, 0, Math.PI * 2);
+      c.fill();
+    }
+    if (glint) {
+      const gx = dx + glint[0] * dw;
+      const gy = dy + glint[1] * dh;
+      const gr = dw * 0.036;
+      const gg = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      gg.addColorStop(0, "rgba(255, 253, 240, 0.92)");
+      gg.addColorStop(0.4, "rgba(255, 224, 152, 0.45)");
+      gg.addColorStop(1, "rgba(255, 224, 152, 0)");
+      c.fillStyle = gg;
+      c.beginPath();
+      c.moveTo(gx, gy - gr);
+      c.lineTo(gx + gr * 0.22, gy - gr * 0.22);
+      c.lineTo(gx + gr, gy);
+      c.lineTo(gx + gr * 0.22, gy + gr * 0.22);
+      c.lineTo(gx, gy + gr);
+      c.lineTo(gx - gr * 0.22, gy + gr * 0.22);
+      c.lineTo(gx - gr, gy);
+      c.lineTo(gx - gr * 0.22, gy - gr * 0.22);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+  }
+
+  function tokenizeRichWords(segs) {
+    // Group non-whitespace characters into atomic word tokens preserving bold crimson runs
+    const tokens = [];
+    let cur = [];
+    for (const seg of segs) {
+      const parts = seg.text.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          if (cur.length) {
+            tokens.push({ isSpace: false, runs: cur });
+            cur = [];
+          }
+          tokens.push({ isSpace: true, text: " " });
+        } else {
+          cur.push({ text: part, hl: seg.hl });
+        }
+      }
+    }
+    if (cur.length) tokens.push({ isSpace: false, runs: cur });
+    return tokens;
+  }
+
+  function layoutRichParagraph(c, raw, maxW, fontRegular, fontBold) {
+    const tokens = tokenizeRichWords(parseSegments(raw));
+    const measureRun = (txt, hl) => {
+      c.font = hl ? fontBold : fontRegular;
+      return c.measureText(txt).width;
+    };
+    const spaceW = measureRun(" ", false);
+    const lines = [];
+    let line = [];
+    let lineW = 0;
+
+    for (const tok of tokens) {
+      if (tok.isSpace) {
+        if (line.length) {
+          line.push({ isSpace: true, w: spaceW });
+          lineW += spaceW;
+        }
+        continue;
+      }
+      let tokW = 0;
+      const measuredRuns = tok.runs.map((r) => {
+        const w = measureRun(r.text, r.hl);
+        tokW += w;
+        return { text: r.text, hl: r.hl, w };
       });
+      if (line.length && lineW + tokW > maxW + 0.5) {
+        if (line[line.length - 1].isSpace) line.pop();
+        lines.push(line);
+        line = [];
+        lineW = 0;
+      }
+      line.push({ isSpace: false, runs: measuredRuns, w: tokW });
+      lineW += tokW;
+    }
+    if (line.length) {
+      if (line[line.length - 1].isSpace) line.pop();
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function traceDecklePath(c, x, y, w, h) {
+    c.beginPath();
+    DECKLE_POLY.forEach(([px, py], i) => {
+      const vx = x + px * w;
+      const vy = y + py * h;
+      if (i === 0) c.moveTo(vx, vy);
+      else c.lineTo(vx, vy);
+    });
+    c.closePath();
+  }
+
+  async function renderCardSnapshot(lang) {
+    const W = 2480;
+    const H = 3508; // Print-ready A4 @ 300 DPI (under Safari's 16.7M px canvas cap)
+    const out = document.createElement("canvas");
+    out.width = W;
+    out.height = H;
+    const c = out.getContext("2d");
+
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const [linenImg, trImg, trMask, blImg, blMask, sigPhoto] = await Promise.all([
+      loadImgAsset("assets/linen-hd.jpg?v=7"),
+      loadImgAsset("assets/garland-tr.jpg?v=5"),
+      loadImgAsset("assets/garland-tr-mask.png?v=5"),
+      loadImgAsset("assets/garland-bl.jpg?v=5"),
+      loadImgAsset("assets/garland-bl-mask.png?v=5"),
+      lang === "en" ? loadImgAsset("assets/signature.png") : Promise.resolve(null)
+    ]);
+
+    // 1. Sharp tiled burgundy woven linen backdrop (exact seamless 640px tile)
+    c.fillStyle = "#64252d";
+    c.fillRect(0, 0, W, H);
+    const tileCanvas = document.createElement("canvas");
+    tileCanvas.width = 640;
+    tileCanvas.height = 640;
+    tileCanvas.getContext("2d").drawImage(linenImg, 0, 0, 640, 640);
+    const pat = c.createPattern(tileCanvas, "repeat");
+    if (pat) {
+      c.fillStyle = pat;
+      c.fillRect(0, 0, W, H);
+    }
+
+    // 2. Exact .linen-lighting radial-gradient cloth-fold lighting & warm key light
+    drawEllipseRadial(c, W * 0.14, H * 0.10, W * 0.70, H * 0.56, [
+      [0.0, "rgba(164, 72, 86, 0.34)"],
+      [0.40, "rgba(127, 55, 67, 0.12)"],
+      [0.72, "rgba(127, 55, 67, 0)"]
+    ]);
+    drawEllipseRadial(c, W * 0.18, H * 0.46, W * 0.46, H * 0.20, [
+      [0.0, "rgba(28, 3, 7, 0.28)"],
+      [0.70, "rgba(28, 3, 7, 0)"]
+    ]);
+    drawEllipseRadial(c, W * 0.82, H * 0.56, W * 0.52, H * 0.24, [
+      [0.0, "rgba(132, 46, 60, 0.12)"],
+      [0.68, "rgba(132, 46, 60, 0)"]
+    ]);
+    drawEllipseRadial(c, W * 0.92, H * 0.92, W * 0.70, H * 0.70, [
+      [0.0, "rgba(20, 2, 5, 0.62)"],
+      [0.46, "rgba(36, 7, 12, 0.26)"],
+      [0.78, "rgba(36, 7, 12, 0)"]
+    ]);
+    const vigR = Math.max(W, H) * 0.62;
+    const vig = c.createRadialGradient(W * 0.50, H * 0.48, vigR * 0.34, W * 0.50, H * 0.48, vigR);
+    vig.addColorStop(0, "rgba(18, 2, 5, 0)");
+    vig.addColorStop(1, "rgba(18, 2, 5, 0.42)");
+    c.fillStyle = vig;
+    c.fillRect(0, 0, W, H);
+
+    // 3. Corner alpha-masked garlands pinned flush (zero dark-green boxes!)
+    const trW = 900;
+    const trH = trW * (760 / 820);
+    drawMaskedGarland(
+      c, trImg, trMask, W - trW, 0, trW, trH,
+      [[0.2927, 0.1829], [0.6780, 0.1039], [0.9122, 0.3184], [0.9305, 0.8118]],
+      [0.732, 0.575]
+    );
+
+    const blW = 860;
+    const blH = blW * (740 / 790);
+    drawMaskedGarland(
+      c, blImg, blMask, 0, H - blH, blW, blH,
+      [[0.0911, 0.2838], [0.0684, 0.5892], [0.3165, 0.8324], [0.6810, 0.9527]],
+      [0.228, 0.406]
+    );
+
+    // 4. Subtle snowfall & golden candlelight motes strictly behind the note
+    const snowOff = SNOW_MODES[snowModeIdx].key === "off";
+    if (!snowOff) {
+      let seed = 20261224;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const count = SNOW_MODES[snowModeIdx].key === "flurry" ? 130 : 72;
+      for (let i = 0; i < count; i++) {
+        const fx = rand() * W;
+        const fy = rand() * H;
+        const layer = rand();
+        const r = layer > 0.84 ? 10 + rand() * 8 : 3.4 + rand() * 5.2;
+        const alpha = layer > 0.84 ? 0.65 + rand() * 0.25 : 0.32 + rand() * 0.36;
+        const warm = rand() < 0.28;
+        if (layer > 0.84) {
+          c.save();
+          c.translate(fx, fy);
+          c.rotate(rand() * Math.PI);
+          c.strokeStyle = warm ? `rgba(255,244,214,${alpha})` : `rgba(255,253,250,${alpha})`;
+          c.lineWidth = Math.max(1.8, r * 0.16);
+          c.lineCap = "round";
+          for (let k = 0; k < 6; k++) {
+            c.rotate(Math.PI / 3);
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(0, -r);
+            const b = r * 0.54;
+            c.moveTo(0, -b);
+            c.lineTo(-r * 0.24, -b - r * 0.22);
+            c.moveTo(0, -b);
+            c.lineTo(r * 0.24, -b - r * 0.22);
+            c.stroke();
+          }
+          c.restore();
+        } else {
+          c.beginPath();
+          c.arc(fx, fy, r, 0, Math.PI * 2);
+          c.fillStyle = warm ? `rgba(255,236,188,${alpha})` : `rgba(255,253,250,${alpha})`;
+          c.fill();
+        }
+      }
+      for (let i = 0; i < 20; i++) {
+        c.beginPath();
+        c.arc(rand() * W, rand() * H, 3.2 + rand() * 4.2, 0, Math.PI * 2);
+        c.fillStyle = `rgba(255, 224, 152, ${(0.22 + rand() * 0.28).toFixed(3)})`;
+        c.fill();
+      }
+    }
+
+    // 5. Card geometry centered cleanly on A4 with auto-fit so ALL paragraphs + signature ALWAYS fit
+    const data = CONTENT[lang];
+    const isTe = lang === "te";
+    const cardW = 2000;
+    const maxCardH = 2940;
+    const minCardH = 2500;
+
+    let padX, padTop, padBot, innerW;
+    let titleFont, titleLH, titleAfterGap, ornW, ornH, ornAfterGap;
+    let bodyFontSize, bodyFontReg, bodyFontBold, bodyLH, paraGap;
+    let sigGap, sigW, sigH, wrappedParas, contentH;
+
+    for (let s = 1.0; s >= 0.62; s -= 0.03) {
+      padX = Math.round(142 * Math.max(0.88, s));
+      padTop = Math.round(138 * s);
+      padBot = Math.round(108 * s);
+      innerW = cardW - padX * 2;
+
+      const tSize = Math.round((isTe ? 68 : 80) * s);
+      titleFont = isTe
+        ? `700 ${tSize}px "Noto Serif Telugu", "Kohinoor Telugu", "Nirmala UI", serif`
+        : `italic 600 ${tSize}px "Lora", Georgia, serif`;
+      titleLH = Math.round((isTe ? 96 : 98) * s);
+      titleAfterGap = Math.round(36 * s);
+
+      ornW = Math.round(1060 * s);
+      ornH = Math.round(ornW * (36 / 540));
+      ornAfterGap = Math.round(54 * s);
+
+      bodyFontSize = Math.round((isTe ? 42 : 44) * s);
+      bodyFontReg = isTe
+        ? `400 ${bodyFontSize}px "Noto Serif Telugu", "Kohinoor Telugu", "Nirmala UI", serif`
+        : `400 ${bodyFontSize}px "Lora", Georgia, serif`;
+      bodyFontBold = isTe
+        ? `700 ${bodyFontSize}px "Noto Serif Telugu", "Kohinoor Telugu", "Nirmala UI", serif`
+        : `700 ${bodyFontSize}px "Lora", Georgia, serif`;
+      bodyLH = Math.round((isTe ? 65 : 64) * s);
+      paraGap = Math.round((isTe ? 30 : 32) * s);
+
+      sigGap = Math.round(42 * s);
+      sigW = Math.round(690 * s);
+      sigH = Math.round(sigW * (72 / 345));
+
+      wrappedParas = data.paragraphs.map((p) => layoutRichParagraph(c, p, innerW, bodyFontReg, bodyFontBold));
+      const totalBodyLines = wrappedParas.reduce((sum, ls) => sum + ls.length, 0);
+      contentH =
+        padTop +
+        titleLH * 2 +
+        titleAfterGap + ornH + ornAfterGap +
+        totalBodyLines * bodyLH +
+        (wrappedParas.length - 1) * paraGap +
+        sigGap + sigH +
+        padBot;
+
+      if (contentH <= maxCardH) break;
+    }
+
+    const cardH = Math.max(minCardH, Math.round(contentH));
+    const cardX = Math.round((W - cardW) / 2);
+    const cardY = Math.round((H - cardH) / 2);
+
+    // 6. Soft warm candlelight aura & grounded deckle shadow behind the paper
+    drawEllipseRadial(c, W * 0.50, cardY + cardH * 0.48, cardW * 0.62, cardH * 0.58, [
+      [0.0, "rgba(255, 220, 165, 0.22)"],
+      [0.48, "rgba(196, 118, 92, 0.08)"],
+      [0.78, "rgba(196, 118, 92, 0)"]
+    ]);
+
+    c.save();
+    traceDecklePath(c, cardX + 16, cardY + 26, cardW, cardH);
+    c.shadowColor = "rgba(16, 2, 4, 0.58)";
+    c.shadowBlur = 72;
+    c.shadowOffsetX = 0;
+    c.shadowOffsetY = 22;
+    c.fillStyle = "rgba(16, 2, 4, 0.55)";
+    c.fill();
+    c.restore();
+
+    // 7. Handmade deckle-edged cotton paper fill + gentle diagonal lighting + subtle fiber grain
+    c.save();
+    traceDecklePath(c, cardX, cardY, cardW, cardH);
+    c.clip();
+
+    const pGrad = c.createLinearGradient(cardX, cardY, cardX + cardW * 0.85, cardY + cardH);
+    pGrad.addColorStop(0.0, "#f8f4ea");
+    pGrad.addColorStop(0.48, "#f3efe4");
+    pGrad.addColorStop(1.0, "#eae3d5");
+    c.fillStyle = pGrad;
+    c.fillRect(cardX, cardY, cardW, cardH);
+
+    // Gentle paper sheen
+    const sheen = c.createRadialGradient(
+      cardX + cardW * 0.28, cardY + cardH * 0.22, 0,
+      cardX + cardW * 0.28, cardY + cardH * 0.22, cardW * 0.68
+    );
+    sheen.addColorStop(0, "rgba(255, 250, 232, 0.42)");
+    sheen.addColorStop(0.45, "rgba(255, 246, 222, 0.10)");
+    sheen.addColorStop(1, "rgba(255, 246, 222, 0)");
+    c.fillStyle = sheen;
+    c.fillRect(cardX, cardY, cardW, cardH);
+
+    // Subtle procedural cotton paper fiber grain
+    const gn = document.createElement("canvas");
+    gn.width = 160;
+    gn.height = 160;
+    const gc = gn.getContext("2d");
+    const gd = gc.createImageData(160, 160);
+    let ns = 42;
+    for (let i = 0; i < gd.data.length; i += 4) {
+      ns = (ns * 1664525 + 1013904223) >>> 0;
+      const v = ns >>> 24;
+      gd.data[i] = 148;
+      gd.data[i + 1] = 130;
+      gd.data[i + 2] = 104;
+      gd.data[i + 3] = v > 128 ? 9 : 0;
+    }
+    gc.putImageData(gd, 0, 0);
+    const gPat = c.createPattern(gn, "repeat");
+    if (gPat) {
+      c.fillStyle = gPat;
+      c.fillRect(cardX, cardY, cardW, cardH);
+    }
+
+    // 8. Title (crimson italic serif / Telugu upright bold)
+    let y = cardY + padTop;
+    c.textAlign = "center";
+    c.textBaseline = "top";
+    c.font = titleFont;
+    c.fillStyle = "#9c1c29";
+    c.fillText(data.title[0], W / 2, y);
+    y += titleLH;
+    c.fillText(data.title[1], W / 2, y);
+    y += titleLH + titleAfterGap;
+
+    // 9. Exact double-loop infinity filigree divider
+    c.save();
+    c.translate((W - ornW) / 2, y);
+    const os = ornW / 540;
+    c.scale(os, os);
+    c.strokeStyle = "#9c1c29";
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    for (const seg of ORNAMENT_PATHS) {
+      c.lineWidth = seg.w;
+      c.stroke(new Path2D(seg.d));
+    }
+    c.restore();
+    y += ornH + ornAfterGap;
+
+    // 10. Body paragraphs with crisp bold crimson Christ highlights
+    c.textAlign = "left";
+    c.textBaseline = "top";
+    const startX = cardX + padX;
+    for (let pi = 0; pi < wrappedParas.length; pi++) {
+      const lines = wrappedParas[pi];
+      for (const line of lines) {
+        let cx = startX;
+        for (const item of line) {
+          if (item.isSpace) {
+            cx += item.w;
+          } else {
+            for (const run of item.runs) {
+              c.font = run.hl ? bodyFontBold : bodyFontReg;
+              c.fillStyle = run.hl ? "#9c1c29" : "#1e1917";
+              c.fillText(run.text, cx, y);
+              cx += run.w;
+            }
+          }
+        }
+        y += bodyLH;
+      }
+      if (pi < wrappedParas.length - 1) y += paraGap;
+    }
+
+    // 11. Real handwritten English signature OR Telugu signature (always inside card bounds)
+    const sigY = Math.min(
+      cardY + cardH - padBot - sigH,
+      Math.max(y + sigGap, cardY + cardH - padBot - sigH)
+    );
+    if (isTe) {
+      c.textAlign = "right";
+      c.textBaseline = "middle";
+      const sigFontPx = Math.round(sigH * 0.44);
+      c.font = `700 ${sigFontPx}px "Noto Serif Telugu", "Kohinoor Telugu", "Nirmala UI", serif`;
+      c.fillStyle = "#6d1c26";
+      c.fillText(data.sigAria, cardX + cardW - padX - 18, sigY + sigH * 0.5);
+    } else if (sigPhoto) {
+      c.drawImage(sigPhoto, cardX + cardW - padX - sigW - 12, sigY, sigW, sigH);
+    }
+
+    c.restore(); // end deckle clip
+    return out;
+  }
+
+  btnHideControls.addEventListener("click", () => {
+    controlsBar.setAttribute("hidden", "");
+    toastEl.classList.remove("show");
+  });
+
+  btnPhoto.addEventListener("click", async () => {
+    if (isCapturingPhoto) return;
+    const c = CONTENT[currentLang];
+    isCapturingPhoto = true;
+    showToast(c.toastPhotoSaving);
+    try {
+      const snap = await renderCardSnapshot(currentLang);
+      const blob = await new Promise((resolve) => snap.toBlob(resolve, "image/jpeg", 0.96));
+      if (!blob) throw new Error("Blob export failed");
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = snap.toDataURL("image/jpeg", 0.98);
-      a.download = `christmas-letter-${currentLang}.jpg`;
+      a.href = url;
+      a.download = `christmas-letter-${currentLang}-a4.jpg`;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      controlsBar.style.visibility = prevCtrlVis;
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       showToast(c.toastPhotoSaved);
-    } catch (_) {
-      controlsBar.style.visibility = prevCtrlVis;
-      toastEl.className = prevToastClass;
+    } catch (err) {
+      console.error("Photo Mode failed:", err);
       showToast(c.toastPhotoFail);
     } finally {
-      document.body.classList.remove("capturing-photo");
       isCapturingPhoto = false;
     }
   });

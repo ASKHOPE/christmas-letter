@@ -154,6 +154,9 @@
   const speedTextLabel = document.getElementById("speedTextLabel");
   const btnSnow = document.getElementById("btnSnow");
   const snowLabel = document.getElementById("snowLabel");
+  const iconSnow = btnSnow.querySelector(".icon-snow");
+  const iconFlurry = btnSnow.querySelector(".icon-flurry");
+  const iconSnowOff = btnSnow.querySelector(".icon-snow-off");
 
   // Create 10 reusable paragraph elements up front
   const pNodes = CONTENT.en.paragraphs.map(() => {
@@ -269,11 +272,10 @@
   // ========================================================================
   // 2. Typing State Machine (with live bold crimson Christ segments)
   // ========================================================================
+  // 1x runs at the previous 1.5x pace; 2x runs at double that (previous 3x pace)
   const SPEEDS = [
-    { label: "1\u00d7", mult: 1.0 },
-    { label: "1.8\u00d7", mult: 0.54 },
-    { label: "3\u00d7", mult: 0.28 },
-    { label: "0.6\u00d7", mult: 1.65 }
+    { label: "1\u00d7", mult: 1 / 1.5 },
+    { label: "2\u00d7", mult: 1 / 3 }
   ];
   let speedIdx = 0;
   let steps = [];
@@ -872,11 +874,19 @@
     showToast(CONTENT[currentLang].toastSpeed(SPEEDS[speedIdx].label));
   });
 
+  function updateSnowIcon() {
+    const key = SNOW_MODES[snowModeIdx].key;
+    iconSnow.toggleAttribute("hidden", key !== "gentle");
+    iconFlurry.toggleAttribute("hidden", key !== "flurry");
+    iconSnowOff.toggleAttribute("hidden", key !== "off");
+  }
+
   btnSnow.addEventListener("click", () => {
     snowModeIdx = (snowModeIdx + 1) % SNOW_MODES.length;
     const mode = SNOW_MODES[snowModeIdx];
     snowLabel.textContent = CONTENT[currentLang].snowLabels[mode.key];
     btnSnow.classList.toggle("active", mode.active);
+    updateSnowIcon();
     syncFlakeCount();
     showToast(CONTENT[currentLang].toastSnow(mode.active ? snowLabel.textContent : ""));
   });
@@ -903,6 +913,7 @@
   resizeCanvas();
   syncFlakeCount();
   btnSnow.classList.toggle("active", SNOW_MODES[snowModeIdx].active);
+  updateSnowIcon();
   speedLabel.textContent = SPEEDS[speedIdx].label;
 
   rafSnowId = requestAnimationFrame(animateSnow);

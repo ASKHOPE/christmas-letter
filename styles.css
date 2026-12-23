@@ -61,55 +61,26 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 
-  /* Native infinite-DPI procedural woven burgundy linen tablecloth (zero JPEG blur/seams) */
-  background-color: #4b1720;
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 200, 205, 0.032) 0px,
-      rgba(255, 200, 205, 0.032) 1px,
-      rgba(22, 2, 6, 0.09) 1px,
-      rgba(22, 2, 6, 0.09) 2px,
-      transparent 2px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 205, 210, 0.028) 0px,
-      rgba(255, 205, 210, 0.028) 1px,
-      rgba(18, 2, 5, 0.095) 1px,
-      rgba(18, 2, 5, 0.095) 2px,
-      transparent 2px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      135deg,
-      rgba(128, 38, 52, 0.06) 0px,
-      rgba(128, 38, 52, 0.06) 2px,
-      transparent 2px,
-      transparent 8px
-    ),
-    linear-gradient(148deg, #682530 0%, #4e1922 44%, #3c1018 76%, #2f0b11 100%);
-  background-size: 4px 4px, 4px 4px, 12px 12px, 100% 100%;
+  /* Authentic sharpened red woven linen cloth extracted straight from the original photo (#64252d) */
+  background-color: #64252d;
+  background-image: url("assets/linen-hd.jpg?v=6");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  background-position: center;
 }
 
-/* Native organic linen cloth folds + warm top-left key light matching the photo */
+/* Soft organic cloth-fold shading & warm top-left key light matching the original photograph */
 .linen-lighting {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   background:
-    /* Soft diagonal fabric fold highlights & troughs */
-    radial-gradient(ellipse 64% 48% at 12% 10%, rgba(168, 76, 92, 0.44) 0%, rgba(127, 55, 67, 0.14) 42%, transparent 72%),
-    radial-gradient(ellipse 46% 18% at 18% 42%, rgba(28, 3, 7, 0.34) 0%, transparent 70%),
-    radial-gradient(ellipse 52% 22% at 80% 58%, rgba(138, 50, 66, 0.18) 0%, transparent 68%),
-    radial-gradient(ellipse 58% 24% at 42% 92%, rgba(20, 2, 5, 0.42) 0%, transparent 74%),
-    radial-gradient(ellipse 72% 72% at 92% 92%, rgba(18, 2, 5, 0.68) 0%, rgba(36, 7, 12, 0.26) 46%, transparent 78%),
-    /* Crisp subtle SVG slub fiber texture overlay */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82 0.22' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.55 0 0 0 0 0.58 0 0 0 0.10 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 220px 220px;
+    radial-gradient(ellipse 70% 56% at 14% 10%, rgba(164, 72, 86, 0.34) 0%, rgba(127, 55, 67, 0.12) 40%, transparent 72%),
+    radial-gradient(ellipse 46% 20% at 18% 46%, rgba(28, 3, 7, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 52% 24% at 82% 56%, rgba(132, 46, 60, 0.12) 0%, transparent 68%),
+    radial-gradient(ellipse 70% 70% at 92% 92%, rgba(20, 2, 5, 0.62) 0%, rgba(36, 7, 12, 0.26) 46%, transparent 78%),
+    radial-gradient(circle at 50% 48%, transparent 38%, rgba(18, 2, 5, 0.42) 100%);
 }
 
 /* ==========================================================================

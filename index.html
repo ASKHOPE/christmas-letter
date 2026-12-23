@@ -26,6 +26,7 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c1f24'/%3E%3Cg stroke='%23f6e4b5' stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3Cpath d='M26 16l6 5 6-5M26 48l6-5 6 5M16 30l7-1-3-7M48 34l-7 1 3 7M16 34l7 1-3 7M48 30l-7-1 3-7'/%3E%3C/g%3E%3C/svg%3E" />
 
+  <link rel="preload" as="image" href="assets/linen-hd.jpg?v=6" />
   <link rel="preload" as="image" href="assets/garland-tr.jpg?v=5" />
   <link rel="preload" as="image" href="assets/garland-bl.jpg?v=5" />
   <link rel="preload" as="image" href="assets/signature.png" />
@@ -34,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,600;1,700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Native vector woven burgundy linen folds & directional key lighting -->
@@ -190,14 +191,33 @@
 
     <span class="ctrl-sep" aria-hidden="true"></span>
 
-    <button type="button" class="ctrl-btn active" id="btnSnow" title="Change snow intensity" aria-label="Snow animation">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/></svg>
+    <button type="button" class="ctrl-btn active" id="btnSnow" title="Toggle snow / flurry" aria-label="Snow animation">
+      <!-- Gentle snow icon -->
+      <svg class="icon-snow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+        <line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/>
+        <line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/>
+        <path d="M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2"/>
+      </svg>
+      <!-- Flurry icon (multi-crystal swirling snow) -->
+      <svg class="icon-flurry" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <path d="M12 2v7M8.8 5.5L15.2 5.5M9.5 3.2L14.5 7.8M14.5 3.2L9.5 7.8"/>
+        <path d="M5.5 12v6M2.8 15h5.4M3.5 13l4 4M7.5 13l-4 4"/>
+        <path d="M17.5 13v7M14.4 16.5h6.2M15.2 14.2l4.6 4.6M19.8 14.2l-4.6 4.6"/>
+      </svg>
+      <!-- Snow off icon -->
+      <svg class="icon-snow-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <line x1="12" y1="3" x2="12" y2="21" opacity="0.45"/>
+        <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" opacity="0.45"/>
+        <line x1="19.8" y1="7.5" x2="4.2" y2="16.5" opacity="0.45"/>
+        <line x1="4" y1="4" x2="20" y2="20" stroke-width="2"/>
+      </svg>
       <span class="ctrl-label" id="snowLabel">Snow</span>
     </button>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=5" defer></script>
+  <script src="script.js?v=6" defer></script>
 </body>
 </html>

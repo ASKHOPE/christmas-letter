@@ -33,12 +33,13 @@
 
   // DOM references
   const cardStage = document.getElementById("cardStage");
+  const scene = document.querySelector(".scene");
+  const letterCard = document.getElementById("letterCard");
   const titleLine1 = document.getElementById("titleLine1");
   const titleLine2 = document.getElementById("titleLine2");
   const ornament = document.getElementById("ornament");
   const letterBody = document.getElementById("letterBody");
   const signatureWrap = document.getElementById("signatureWrap");
-  const sceneHint = document.getElementById("sceneHint");
   const toastEl = document.getElementById("toast");
 
   const btnPlayPause = document.getElementById("btnPlayPause");
@@ -53,6 +54,76 @@
   const snowLabel = document.getElementById("snowLabel");
   const btnLights = document.getElementById("btnLights");
   const btnShare = document.getElementById("btnShare");
+
+  // ========================================================================
+  // 1b. Dynamic Zero-Scroll Auto-Fit (binary search largest crisp scale)
+  // ========================================================================
+  function fitCard() {
+    // Save live typing state so measuring causes zero flicker or reset
+    const prevT1 = titleLine1.textContent;
+    const prevT2 = titleLine2.textContent;
+    const prevOrnClass = ornament.className;
+    const prevP = pNodes.map(({ span }) => span.textContent);
+    const prevSigClass = signatureWrap.className;
+    const caretParent = caret.parentNode;
+    const caretNext = caret.nextSibling;
+    if (caretParent) caret.remove();
+
+    // Populate complete letter synchronously to measure true final height
+    titleLine1.textContent = LETTER_TITLE[0];
+    titleLine2.textContent = LETTER_TITLE[1];
+    ornament.className = "ornament drawn instant";
+    LETTER_PARAGRAPHS.forEach((txt, i) => { pNodes[i].span.textContent = txt; });
+    signatureWrap.className = "signature-wrap revealed";
+    letterCard.style.minHeight = "";
+
+    const cs = getComputedStyle(scene);
+    const availH = Math.max(
+      260,
+      scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    );
+
+    const rootStyle = document.documentElement.style;
+    const fitsAt = (s) => {
+      rootStyle.setProperty("--fit", s.toFixed(4));
+      const h = letterCard.getBoundingClientRect().height;
+      const l1 = titleLine1.getClientRects().length;
+      const l2 = titleLine2.getClientRects().length;
+      return h <= availH && l1 <= 1 && l2 <= 1;
+    };
+
+    // Binary search largest scale where whole letter fits zero-scroll + 2-line headline
+    let lo = 0.42;
+    let hi = 1.18;
+    if (!fitsAt(lo)) {
+      rootStyle.setProperty("--fit", "0.40");
+    } else {
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (fitsAt(mid)) lo = mid;
+        else hi = mid;
+      }
+      rootStyle.setProperty("--fit", (lo * 0.985).toFixed(4));
+    }
+
+    // Lock final height so the sheet stays completely still while text types in
+    const finalH = Math.min(availH, Math.ceil(letterCard.getBoundingClientRect().height));
+    letterCard.style.minHeight = `${finalH}px`;
+
+    // Restore live typing state
+    titleLine1.textContent = prevT1;
+    titleLine2.textContent = prevT2;
+    ornament.className = prevOrnClass;
+    pNodes.forEach(({ span }, i) => { span.textContent = prevP[i]; });
+    signatureWrap.className = prevSigClass;
+    if (caretParent) caretParent.insertBefore(caret, caretNext);
+  }
+
+  let fitTimer = null;
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitCard, 90);
+  }
 
   // Create paragraph DOM elements up front
   const pNodes = LETTER_PARAGRAPHS.map((_, idx) => {
@@ -466,6 +537,10 @@
   let parTargetY = 0;
   let parCurX = 0;
   let parCurY = 0;
+  let bgParTargetX = 0;
+  let bgParTargetY = 0;
+  let bgParCurX = 0;
+  let bgParCurY = 0;
   let sheenTargetX = 28;
   let sheenTargetY = 22;
   let sheenCurX = 28;
@@ -481,13 +556,18 @@
       tiltCurY += (tiltTargetY - tiltCurY) * 0.08;
       parCurX += (parTargetX - parCurX) * 0.08;
       parCurY += (parTargetY - parCurY) * 0.08;
+      bgParCurX += (bgParTargetX - bgParCurX) * 0.06;
+      bgParCurY += (bgParTargetY - bgParCurY) * 0.06;
       sheenCurX += (sheenTargetX - sheenCurX) * 0.08;
       sheenCurY += (sheenTargetY - sheenCurY) * 0.08;
 
+      const rootStyle = document.documentElement.style;
       cardStage.style.setProperty("--tilt-x", `${tiltCurX.toFixed(3)}deg`);
       cardStage.style.setProperty("--tilt-y", `${tiltCurY.toFixed(3)}deg`);
       cardStage.style.setProperty("--par-x", `${parCurX.toFixed(2)}px`);
       cardStage.style.setProperty("--par-y", `${parCurY.toFixed(2)}px`);
+      rootStyle.setProperty("--bg-par-x", `${bgParCurX.toFixed(2)}px`);
+      rootStyle.setProperty("--bg-par-y", `${bgParCurY.toFixed(2)}px`);
       cardStage.style.setProperty("--sheen-x", `${sheenCurX.toFixed(1)}%`);
       cardStage.style.setProperty("--sheen-y", `${sheenCurY.toFixed(1)}%`);
     }
@@ -508,10 +588,12 @@
     if (finePointer && width > 820) {
       const nx = (e.clientX / width - 0.5) * 2;
       const ny = (e.clientY / height - 0.5) * 2;
-      tiltTargetY = nx * 2.8;
-      tiltTargetX = -ny * 2.4;
+      tiltTargetY = nx * 2.6;
+      tiltTargetX = -ny * 2.2;
       parTargetX = nx * 7.5;
       parTargetY = ny * 5.5;
+      bgParTargetX = nx * 4.5;
+      bgParTargetY = ny * 3.5;
       sheenTargetX = Math.max(0, Math.min(100, (e.clientX / width) * 100));
       sheenTargetY = Math.max(0, Math.min(100, (e.clientY / height) * 100));
     }
@@ -525,18 +607,16 @@
     tiltTargetY = 0;
     parTargetX = 0;
     parTargetY = 0;
+    bgParTargetX = 0;
+    bgParTargetY = 0;
     sheenTargetX = 28;
     sheenTargetY = 22;
   });
 
-  // Tap/click anywhere outside controls for a flurry burst (using click so mobile scrolling never misfires)
+  // Tap/click anywhere outside controls for a flurry burst
   document.addEventListener("click", (e) => {
     if (e.target.closest(".controls")) return;
     spawnBurst(e.clientX, e.clientY, 18, false);
-    if (!hintFaded) {
-      hintFaded = true;
-      sceneHint.classList.add("faded");
-    }
   });
 
   // Pause animation loops when tab/in-app browser is backgrounded (saves iPhone battery)
@@ -611,6 +691,7 @@
   window.addEventListener("resize", () => {
     resizeCanvas();
     syncFlakeCount();
+    scheduleFit();
   });
 
   // Also handle iOS Safari orientation changes cleanly
@@ -618,7 +699,8 @@
     setTimeout(() => {
       resizeCanvas();
       syncFlakeCount();
-    }, 180);
+      fitCard();
+    }, 200);
   });
 
   // ========================================================================
@@ -626,6 +708,10 @@
   // ========================================================================
   resizeCanvas();
   syncFlakeCount();
+  fitCard();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitCard);
+  }
   snowLabel.textContent = SNOW_MODES[snowModeIdx].label;
   btnSnow.classList.toggle("active", SNOW_MODES[snowModeIdx].active);
   speedLabel.textContent = SPEEDS[speedIdx].label;

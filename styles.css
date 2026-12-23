@@ -1,0 +1,754 @@
+/* ==========================================================================
+   He Had No Crown — Live Interactive Christmas Card
+   Palette dissected directly from the uploaded photograph:
+     Linen light:    #7f3743
+     Linen mid:      #4c1f24
+     Linen deep:     #3e0b12
+     Paper sunlit:   #f6f2e6
+     Paper center:   #f3efe4
+     Paper shaded:   #e5dfd1
+     Headline ink:   #9c1c29
+     Signature ink:  #6d1c26
+     Body ink:       #1e1a18
+   ========================================================================== */
+
+:root {
+  --linen-light: #7f3743;
+  --linen-mid: #4c1f24;
+  --linen-deep: #360c12;
+  --paper-top: #f6f2e6;
+  --paper-mid: #f3efe4;
+  --paper-bot: #e6dfd1;
+  --crimson: #9c1c29;
+  --signature: #6d1c26;
+  --ink: #1e1917;
+  --gold-warm: #ffe4a3;
+  --gold-core: #fff9e6;
+
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --par-x: 0px;
+  --par-y: 0px;
+  --sheen-x: 28%;
+  --sheen-y: 22%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background-color: var(--linen-deep);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100svh;
+  overflow-x: clip;
+  color: var(--ink);
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+
+  /* Outer seamless burgundy woven linen extending smoothly across ultrawide screens */
+  background-color: #3a1016;
+  background-image: url("assets/linen-bg.jpg");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  position: relative;
+}
+
+/* Warm directional cloth lighting matching the top-left key light in the photo */
+.linen-lighting {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 92% 76% at 14% 8%, rgba(164, 72, 86, 0.34) 0%, rgba(127, 55, 67, 0.12) 38%, transparent 70%),
+    radial-gradient(ellipse 80% 80% at 88% 88%, rgba(22, 3, 6, 0.68) 0%, rgba(38, 7, 12, 0.30) 50%, transparent 80%),
+    radial-gradient(circle at 50% 50%, transparent 32%, rgba(18, 2, 5, 0.62) 100%);
+}
+
+/* Interactive snowfall canvas layered softly across the scene */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* ==========================================================================
+   Scene, Tabletop Portrait Frame & Card Stage
+   ========================================================================== */
+
+.scene {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow-x: clip;
+}
+
+/* Portrait tabletop mat matching the exact 1500x2000 photo proportions so both pine garlands enter flush from frame edges */
+.tabletop-frame {
+  position: relative;
+  width: min(100%, 896px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(92px, 18vw, 240px) clamp(20px, 14%, 168px) clamp(136px, 15vw, 200px);
+  overflow: hidden;
+  perspective: 1600px;
+  background-image: url("assets/linen-bg.jpg");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  border-inline: 1px solid rgba(235, 205, 165, 0.09);
+  box-shadow: 0 0 90px rgba(16, 2, 4, 0.68);
+}
+
+.tabletop-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 85% 65% at 15% 10%, rgba(160, 70, 84, 0.36) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 75% at 88% 90%, rgba(20, 3, 6, 0.48) 0%, transparent 72%);
+}
+
+.card-stage {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 560px);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  will-change: transform;
+  animation: cardArrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardArrive {
+  from {
+    opacity: 1;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Soft grounded drop shadow mimicking the photograph's natural shadow on linen */
+.card-shadow {
+  position: absolute;
+  inset: 6px -2px -10px 6px;
+  background: rgba(18, 2, 5, 0.58);
+  filter: blur(18px);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate3d(calc(var(--par-x) * -0.5), calc(var(--par-y) * -0.5), -20px);
+}
+
+/* Deckle-edged handmade cotton paper using exact traced polygon points */
+.letter-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: clamp(610px, 76vw, 768px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(38px, 6%, 54px) clamp(26px, 6.2%, 48px) clamp(30px, 4.8%, 44px);
+  background:
+    linear-gradient(158deg, #f8f4ea 0%, #f3efe4 48%, #eae3d5 100%);
+  /* Authentic organic deckle edge traced directly from the uploaded card photo */
+  clip-path: polygon(
+    0.00% 0.47%, 3.00% 0.55%, 6.00% 0.47%, 8.99% 0.47%, 11.99% 0.55%, 14.99% 0.47%, 17.99% 0.47%,
+    20.99% 0.63%, 23.98% 0.55%, 26.98% 0.55%, 29.98% 0.47%, 32.98% 0.47%, 35.97% 0.55%, 38.97% 0.47%,
+    41.97% 0.47%, 44.97% 0.39%, 47.97% 0.47%, 50.96% 0.55%, 53.96% 0.55%, 56.96% 0.55%, 59.96% 0.55%,
+    62.96% 0.08%, 65.95% 0.68%, 68.95% 0.85%, 71.95% 0.28%, 74.95% 0.55%, 77.94% 0.47%, 80.94% 0.55%,
+    83.94% 0.92%, 86.94% 0.55%, 89.94% 0.47%, 92.93% 0.47%, 95.93% 0.72%, 98.93% 0.98%,
+    99.37% 2.55%, 98.94% 5.25%, 99.05% 7.96%, 99.15% 10.66%, 99.26% 13.37%, 99.26% 16.07%,
+    99.15% 18.77%, 99.37% 21.48%, 99.37% 24.18%, 99.26% 26.89%, 99.37% 29.59%, 99.26% 32.30%,
+    99.37% 35.00%, 99.58% 37.71%, 99.37% 40.41%, 99.37% 43.12%, 99.37% 45.82%, 99.37% 48.53%,
+    99.37% 51.23%, 99.37% 53.94%, 99.37% 56.64%, 99.47% 59.35%, 99.47% 62.05%, 99.37% 64.76%,
+    99.37% 67.46%, 99.58% 70.17%, 99.37% 72.87%, 99.47% 75.58%, 99.58% 78.28%, 99.47% 80.99%,
+    99.47% 83.69%, 99.58% 86.40%, 99.58% 89.10%, 99.47% 91.81%, 99.58% 94.51%, 99.47% 97.22%,
+    99.47% 99.78%,
+    97.00% 99.53%, 94.00% 99.45%, 91.01% 99.53%, 88.01% 99.53%, 85.01% 99.53%, 82.01% 99.68%,
+    79.01% 99.61%, 76.02% 99.76%, 73.02% 99.61%, 70.02% 99.53%, 67.02% 99.53%, 64.03% 99.45%,
+    61.03% 99.61%, 58.03% 99.68%, 55.03% 99.61%, 52.03% 99.53%, 49.04% 99.68%, 46.04% 99.61%,
+    43.04% 99.68%, 40.04% 99.53%, 37.04% 99.53%, 34.05% 99.45%, 31.05% 99.61%, 28.05% 99.61%,
+    25.05% 99.53%, 22.06% 99.53%, 19.06% 99.45%, 16.06% 99.37%, 13.06% 99.29%, 10.06% 99.53%,
+    7.07% 99.53%, 4.07% 98.95%, 1.07% 99.53%,
+    1.25% 97.45%, 0.74% 94.75%, 0.74% 92.04%, 0.63% 89.34%, 0.63% 86.63%, 0.53% 83.93%,
+    0.63% 81.23%, 0.53% 78.52%, 0.74% 75.82%, 0.74% 73.11%, 0.74% 70.41%, 0.74% 67.70%,
+    0.74% 65.00%, 0.53% 62.29%, 0.53% 59.59%, 0.53% 56.88%, 0.74% 54.18%, 0.63% 51.47%,
+    0.42% 48.77%, 0.42% 46.06%, 0.63% 43.36%, 0.53% 40.65%, 0.63% 37.95%, 0.85% 35.24%,
+    0.74% 32.54%, 0.63% 29.83%, 0.63% 27.13%, 0.63% 24.42%, 0.63% 21.72%, 0.63% 19.01%,
+    0.63% 16.31%, 0.85% 13.60%, 0.53% 10.90%, 0.63% 8.19%, 0.74% 5.49%, 0.85% 2.78%, 1.00% 0.25%
+  );
+  overflow: hidden;
+  /* Subtle cotton edge bevel */
+  box-shadow: inset 0 0 0 1px rgba(175, 160, 134, 0.25);
+}
+
+/* Real handmade cotton paper fiber texture overlay */
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/paper-texture.jpg");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  mix-blend-mode: multiply;
+  opacity: 0.58;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Subtle interactive light sheen sweeping gently with pointer movement */
+.paper-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 360px at var(--sheen-x) var(--sheen-y),
+    rgba(255, 250, 232, 0.42) 0%,
+    rgba(255, 246, 222, 0.10) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.letter-header,
+.letter-body,
+.letter-footer,
+.noscript-letter {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Typography & Ornate Divider
+   ========================================================================== */
+
+.letter-header {
+  text-align: center;
+  margin-bottom: clamp(14px, 2.2%, 22px);
+}
+
+.letter-title {
+  margin: 0 auto;
+  font-size: clamp(1.12rem, 2.55vw, 1.56rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.014em;
+  color: var(--crimson);
+  min-height: 2.48em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ornament {
+  width: min(82%, 340px);
+  margin: clamp(10px, 1.8%, 16px) auto 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.ornament svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.orn-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.ornament.drawn {
+  opacity: 1;
+}
+
+.ornament.drawn .orn-draw {
+  animation: drawFlourish 1.15s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.ornament.instant {
+  opacity: 1;
+  transition: none;
+}
+
+.ornament.instant .orn-draw {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+@keyframes drawFlourish {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.letter-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.55%, 13.5px);
+}
+
+.letter-p {
+  margin: 0;
+  font-size: clamp(0.81rem, 1.4vw, 0.895rem);
+  line-height: 1.51;
+  font-weight: 400;
+  color: var(--ink);
+  text-wrap: pretty;
+  letter-spacing: -0.004em;
+  min-height: 0;
+}
+
+.letter-p.last-p {
+  padding-left: clamp(0px, 1%, 6px);
+}
+
+/* Warm fountain-pen blinking caret while typing */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: var(--crimson);
+  box-shadow: 0 0 6px rgba(156, 28, 41, 0.45);
+  animation: caretBlink 0.78s ease-in-out infinite;
+}
+
+.caret.ink-body {
+  background: #4e1c20;
+  box-shadow: 0 0 4px rgba(78, 28, 32, 0.32);
+}
+
+.caret.paused {
+  animation: none;
+  opacity: 0.7;
+}
+
+@keyframes caretBlink {
+  0%, 46% { opacity: 1; }
+  58%, 100% { opacity: 0.14; }
+}
+
+/* ==========================================================================
+   Handwritten Signature Reveal
+   ========================================================================== */
+
+.letter-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: clamp(8px, 1.8%, 16px);
+  padding-right: clamp(2px, 1.5%, 12px);
+}
+
+.signature-wrap {
+  position: relative;
+  width: clamp(162px, 34%, 222px);
+  aspect-ratio: 345 / 72;
+  overflow: visible;
+}
+
+.signature-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+.signature-wrap.writing .signature-img {
+  opacity: 1;
+  animation: writeSignature 2.2s cubic-bezier(0.32, 0.06, 0.25, 1) forwards;
+}
+
+.signature-wrap.revealed .signature-img {
+  opacity: 1;
+  clip-path: inset(0 0% 0 0);
+  animation: none;
+}
+
+@keyframes writeSignature {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
+}
+
+.nib-spark {
+  position: absolute;
+  top: 46%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255, 240, 195, 0.95) 0%, rgba(185, 65, 68, 0.6) 45%, transparent 75%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.signature-wrap.writing .nib-spark {
+  animation: glideNib 2.2s cubic-bezier(0.32, 0.06, 0.25, 1) forwards;
+}
+
+@keyframes glideNib {
+  0%   { left: 0%;   opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  25%  { left: 26%;  top: 52%; }
+  52%  { left: 53%;  top: 44%; }
+  78%  { left: 79%;  top: 50%; }
+  94%  { left: 96%;  opacity: 0.9; transform: translate(-50%, -50%) scale(0.95); }
+  100% { left: 100%; opacity: 0; transform: translate(-50%, -50%) scale(0); }
+}
+
+/* ==========================================================================
+   Dissected Corner Garlands + Live Twinkling Fairy Lights
+   Pixel-exact anchors matching the original 1500x2000 photograph:
+     Paper box: (282,407) to (1216,1664) -> 934x1257
+     Garland TR: (680,0) size 820x760 -> width 87.79%, translate(34.63%, -53.55%)
+     Garland BL: (0,1260) size 790x740 -> width 84.58%, translate(-35.70%, 45.41%)
+   ========================================================================== */
+
+.garland {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  filter: drop-shadow(0 6px 12px rgba(24, 5, 7, 0.34));
+}
+
+.garland-tr {
+  top: 0;
+  right: 0;
+  width: 87.79%;
+  aspect-ratio: 820 / 760;
+  transform: translate(34.63%, -53.55%)
+             translate3d(calc(var(--par-x) * 0.7), calc(var(--par-y) * 0.7), 18px);
+}
+
+.garland-bl {
+  bottom: 0;
+  left: 0;
+  width: 84.58%;
+  aspect-ratio: 790 / 740;
+  transform: translate(-35.70%, 45.41%)
+             translate3d(calc(var(--par-x) * 0.7), calc(var(--par-y) * 0.7), 18px);
+}
+
+.garland-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+}
+
+.garland-img-tr {
+  -webkit-mask-image: url("assets/garland-tr-mask.png");
+  mask-image: url("assets/garland-tr-mask.png");
+}
+
+.garland-img-bl {
+  -webkit-mask-image: url("assets/garland-bl-mask.png");
+  mask-image: url("assets/garland-bl-mask.png");
+}
+
+/* Warm amber glowing fairy-light halos mapped onto every real bulb */
+.bulb {
+  position: absolute;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 224, 0.96) 0%,
+    rgba(255, 214, 128, 0.62) 22%,
+    rgba(255, 174, 66, 0.24) 48%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+body.lights-on .bulb {
+  opacity: 0.92;
+  animation: twinkle var(--dur, 3.3s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.84);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+}
+
+/* Subtle interactive hint */
+.scene-hint {
+  position: relative;
+  z-index: 3;
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: rgba(246, 232, 206, 0.56);
+  text-align: center;
+  transition: opacity 0.8s ease;
+  user-select: none;
+}
+
+.scene-hint.faded {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Minimal Floating Glassmorphic Control Bar
+   ========================================================================== */
+
+.controls {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(34, 9, 13, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(235, 205, 165, 0.22);
+  box-shadow: 0 10px 30px rgba(10, 2, 3, 0.52);
+  max-width: calc(100vw - 20px);
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(247, 239, 224, 0.86);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  padding: 7px 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+
+.ctrl-btn:hover {
+  background: rgba(246, 226, 186, 0.14);
+  color: #fff8ea;
+}
+
+.ctrl-btn:active {
+  transform: scale(0.95);
+}
+
+.ctrl-btn.active {
+  color: #ffe3a1;
+  background: rgba(232, 186, 98, 0.16);
+}
+
+.ctrl-btn:focus-visible {
+  outline: 2px solid #ffe3a1;
+  outline-offset: 1px;
+}
+
+.ctrl-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgba(235, 205, 165, 0.22);
+  flex-shrink: 0;
+}
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(68px, calc(env(safe-area-inset-bottom) + 58px));
+  transform: translate(-50%, 10px);
+  z-index: 50;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.78rem;
+  color: #fff7e8;
+  background: rgba(34, 9, 13, 0.92);
+  border: 1px solid rgba(235, 205, 165, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Noscript fallback formatting */
+.noscript-letter p {
+  font-size: 0.92rem;
+  line-height: 1.52;
+  margin: 0 0 11px;
+}
+.noscript-letter .signature-wrap {
+  margin-left: auto;
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   Responsive Design (Tablets & Phones)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .tabletop-frame {
+    width: 100%;
+    padding: 66px 14px 134px;
+    border-inline: none;
+    box-shadow: none;
+  }
+
+  .card-stage {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .letter-card {
+    min-height: 540px;
+    padding: 44px 20px 38px;
+  }
+
+  .letter-title {
+    font-size: clamp(1.06rem, 4.6vw, 1.38rem);
+  }
+
+  /* Tuck corner garlands gracefully so text stays 100% unobstructed and crisp */
+  .garland-tr {
+    width: 56%;
+    transform: translate(24%, -54%);
+  }
+
+  .garland-bl {
+    width: 54%;
+    transform: translate(-26%, 56%);
+  }
+
+  .letter-p {
+    font-size: 0.855rem;
+    line-height: 1.54;
+  }
+
+  .letter-p.last-p {
+    padding-left: 0;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+
+  .controls {
+    padding: 5px 6px;
+    gap: 1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ctrl-btn {
+    padding: 7px 8px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .ctrl-btn span#playPauseLabel,
+  .ctrl-btn span#snowLabel,
+  .ctrl-btn#btnFull span,
+  .ctrl-btn#btnReplay span {
+    display: none;
+  }
+
+  .ctrl-btn {
+    padding: 8px 10px;
+  }
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  .card-stage {
+    animation: none;
+    transform: none !important;
+  }
+  .garland-tr {
+    transform: translate(34.63%, -53.55%) !important;
+  }
+  .garland-bl {
+    transform: translate(-35.70%, 45.41%) !important;
+  }
+  .bulb {
+    animation: none !important;
+    opacity: 0.75;
+  }
+  .caret {
+    animation: none;
+  }
+}

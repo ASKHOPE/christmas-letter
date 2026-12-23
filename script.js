@@ -1297,15 +1297,16 @@
       controlsBar.style.visibility = "hidden";
       toastEl.classList.remove("show");
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const hiResScale = window.innerWidth <= 820 ? 4 : 3;
       const snap = await h2c(document.body, {
         useCORS: true,
         allowTaint: false,
-        scale: Math.min(2, window.devicePixelRatio || 2),
+        scale: hiResScale,
         backgroundColor: "#64252d",
         ignoreElements: (el) => el === controlsBar || el === setupOverlay || el === toastEl
       });
       const a = document.createElement("a");
-      a.href = snap.toDataURL("image/jpeg", 0.94);
+      a.href = snap.toDataURL("image/jpeg", 0.98);
       a.download = `christmas-letter-${currentLang}.jpg`;
       document.body.appendChild(a);
       a.click();

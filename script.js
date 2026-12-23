@@ -26,26 +26,28 @@
       toastFull: "Showing full letter",
       toastSpeed: (l) => `Speed: ${l}`,
       toastSnow: (l) => (l ? `Snow: ${l}` : "Snow paused"),
+      toastMusic: (on) => (on ? "Music playing" : "Music muted"),
+      toastMusicMissing: "Add assets/music.mp3 to enable music",
       playLabel: "Play",
       pauseLabel: "Pause",
       resumeLabel: "Resume",
       replayLabel: "Replay",
       fullLabel: "Full",
       speedTextLabel: "Speed",
-      lightsLabel: "Lights",
+      musicLabel: "Music",
       snowLabels: { gentle: "Snow", flurry: "Flurry", off: "Off" },
       title: [
         "He had no crown, yet He was the",
         "King of Heaven and Earth."
       ],
       paragraphs: [
-        "He was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to [[Christ]] Himself.",
-        "A prince\u2019s birth is celebrated with grandeur, but this Babe had no crib to sleep in and no house to dwell in.",
-        "Mary and Joseph welcomed Him in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.",
+        "[[He]] was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to [[Christ]] [[Himself]].",
+        "A prince\u2019s birth is celebrated with grandeur, but this [[Babe]] had no crib to sleep in and no house to dwell in.",
+        "Mary and Joseph welcomed [[Him]] in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.",
         "But the signs began to show.",
-        "Wise men travelled from afar, bringing gifts and bowing before Him, and the people who called Him the Messiah marked the crowning of a true King, a true Savior, and a true Redeemer. The One who could not withstand the death of someone close to Him wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same Babe of Bethlehem knew what lay ahead of Him.",
-        "He knew that one day, many who welcomed Him would turn away. He knew that He would be rejected, betrayed, and left to suffer alone. He knew that victory over death and the grave would come at an unimaginable cost of Him bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by Him now inflicted upon him, And O\u2019 how merciful He was to drink from the bitter cup to know how to succor us fully.",
-        "By paying the price of sin and death, He owned us, and by giving up our sins, we can owe Him.",
+        "Wise men travelled from afar, bringing gifts and bowing before [[Him]], and the people who called [[Him]] the [[Messiah]] marked the crowning of a true [[King]], a true [[Savior]], and a true [[Redeemer]]. [[The One]] who could not withstand the death of someone close to [[Him]] wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same [[Babe of Bethlehem]] knew what lay ahead of [[Him]].",
+        "[[He]] knew that one day, many who welcomed [[Him]] would turn away. [[He]] knew that [[He]] would be rejected, betrayed, and left to suffer alone. [[He]] knew that victory over death and the grave would come at an unimaginable cost of [[Him]] bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by [[Him]] now inflicted upon [[him]], And O\u2019 how merciful [[He]] was to drink from the bitter cup to know how to succor us fully.",
+        "By paying the price of sin and death, [[He]] owned us, and by giving up our sins, we can owe [[Him]].",
         "The birth of [[Christ]] is silent, warm, and precise, and it is for you, from your loving Heavenly Father.",
         "I share these things in the glorious name of [[Jesus Christ]]. Amen.",
         "If you are reading this letter, I just want you to know that you are someone I have cared for, loved, and been blessed to associate with through [[Christ]]. I wish you a very, very Merry Christmas."
@@ -62,26 +64,28 @@
       toastFull: "పూర్తి లేఖ చూపుతోంది",
       toastSpeed: (l) => `వేగం: ${l}`,
       toastSnow: (l) => (l ? `మంచు: ${l}` : "మంచు ఆపివేయబడింది"),
+      toastMusic: (on) => (on ? "సంగీతం ఆన్" : "సంగీతం ఆఫ్"),
+      toastMusicMissing: "సంగీతం కోసం assets/music.mp3 జోడించండి",
       playLabel: "ప్లే",
       pauseLabel: "ఆపు",
       resumeLabel: "సాగించు",
       replayLabel: "మళ్ళీ",
       fullLabel: "పూర్తి",
       speedTextLabel: "వేగం",
-      lightsLabel: "దీపాలు",
+      musicLabel: "సంగీతం",
       snowLabels: { gentle: "మంచు", flurry: "ఎక్కువ", off: "ఆఫ్" },
       title: [
         "ఆయనకు కిరీటం లేదు, అయినా ఆయన",
         "పరలోక భూలోకాలకు రాజు."
       ],
       paragraphs: [
-        "ఆయన సేవ పొందుటకు కాదు, సేవ చేయుటకు మన మధ్యకు వచ్చిన మనిషి; మన బాధలకు దూరంగా నిలబడటానికి కాదు, మన వేదనలను, దుఃఖాలను, బలహీనతలను, శ్రమలను అర్థం చేసుకుంటూ మనతో పాటు వాటిని అనుభవించడానికి వచ్చినవాడు. ఒక్క క్షణం ఆగి మన ఆలోచనలను [[క్రీస్తు]] వైపే మళ్లించాలి.",
-        "ఒక రాజకుమారుని జన్మ వైభవంగా జరుపుకుంటారు, కానీ ఈ శిశువుకు పడుకోవడానికి తొట్టి లేదు, నివసించడానికి ఇల్లు లేదు.",
-        "మరియ, యోసేపులు అత్యంత వినయపూర్వకమైన పరిస్థితుల్లో ఆయనను ఆహ్వానించారు. అప్పుడే జరిగిన ఆ మహా సంఘటన యొక్క గొప్పతనాన్ని వారు ఇంకా గ్రహించలేకపోయి ఉండవచ్చు.",
+        "[[ఆయన]] సేవ పొందుటకు కాదు, సేవ చేయుటకు మన మధ్యకు వచ్చిన మనిషి; మన బాధలకు దూరంగా నిలబడటానికి కాదు, మన వేదనలను, దుఃఖాలను, బలహీనతలను, శ్రమలను అర్థం చేసుకుంటూ మనతో పాటు వాటిని అనుభవించడానికి వచ్చినవాడు. ఒక్క క్షణం ఆగి మన ఆలోచనలను [[క్రీస్తు]] వైపే మళ్లించాలి.",
+        "ఒక రాజకుమారుని జన్మ వైభవంగా జరుపుకుంటారు, కానీ ఈ [[శిశువు]]కు పడుకోవడానికి తొట్టి లేదు, నివసించడానికి ఇల్లు లేదు.",
+        "మరియ, యోసేపులు అత్యంత వినయపూర్వకమైన పరిస్థితుల్లో [[ఆయనను]] ఆహ్వానించారు. అప్పుడే జరిగిన ఆ మహా సంఘటన యొక్క గొప్పతనాన్ని వారు ఇంకా గ్రహించలేకపోయి ఉండవచ్చు.",
         "కానీ ఆ సూచనలు కనిపించడం మొదలయ్యాయి.",
-        "జ్ఞానులు దూరదేశాల నుండి వచ్చి, కానుకలు తెచ్చి ఆయన ముందు సాగిలపడ్డారు. ఆయనను మెస్సీయా అని పిలిచిన ప్రజలు ఒక నిజమైన రాజును, నిజమైన రక్షకుడిని, నిజమైన విమోచకుడిని కిరీటాభిషేకం చేశారు. తనకు సన్నిహితుని మరణాన్ని తట్టుకోలేక కన్నీరు కార్చి, లాజరును మృతులలో నుండి లేపమని పరలోకపు తండ్రిని ప్రార్థించినవాడు ఆయనే. అయినప్పటికీ, బేత్లెహేములోని ఈ శిశువుకు తన ముందు ఏమి వేచి ఉందో తెలుసు.",
-        "ఒకరోజు తనను ఆహ్వానించిన చాలామంది తనను విడిచి వెళ్తారని ఆయనకు తెలుసు. తాను తిరస్కరించబడతానని, ద్రోహానికి గురవుతానని, ఒంటరిగా బాధపడాల్సి వస్తుందని ఆయనకు తెలుసు. మరణంపై, సమాధిపై విజయం సాధించడానికి మానవాళి యొక్క ప్రతి పాపాన్ని, ప్రతి దుఃఖాన్ని, ప్రతి బాధను, ప్రతి శ్రమను తనపై వేసుకుని, ప్రతి రంధ్రం నుండి రక్తం కారుస్తూ భరించాల్సిన ఊహించలేని మూల్యం చెల్లించాలని, ఆయన సృష్టించిన ప్రతి ఆనందాన్ని సైతం తనపై మోసుకోవాల్సి ఉంటుందని ఆయనకు తెలుసు. ఓహో! మనల్ని సంపూర్ణంగా ఆదరించడం ఎలాగో తెలుసుకోవడానికి ఆ చేదు గిన్నెను త్రాగడానికి ఆయన ఎంత దయామయుడు!",
-        "పాపం మరియు మరణపు వెలను చెల్లించి, ఆయన మనల్ని తన సొంతం చేసుకున్నాడు; మన పాపాలను విడిచిపెట్టడం ద్వారా, మనము ఆయనకు రుణపడి ఉండగలము.",
+        "జ్ఞానులు దూరదేశాల నుండి వచ్చి, కానుకలు తెచ్చి [[ఆయన]] ముందు సాగిలపడ్డారు. [[ఆయనను]] [[మెస్సీయా]] అని పిలిచిన ప్రజలు ఒక నిజమైన [[రాజును]], నిజమైన [[రక్షకుడిని]], నిజమైన [[విమోచకుడిని]] కిరీటాభిషేకం చేశారు. తనకు సన్నిహితుని మరణాన్ని తట్టుకోలేక కన్నీరు కార్చి, లాజరును మృతులలో నుండి లేపమని పరలోకపు తండ్రిని ప్రార్థించినవాడు [[ఆయనే]]. అయినప్పటికీ, [[బేత్లెహేములోని ఈ శిశువుకు]] తన ముందు ఏమి వేచి ఉందో తెలుసు.",
+        "ఒకరోజు [[తనను]] ఆహ్వానించిన చాలామంది [[తనను]] విడిచి వెళ్తారని [[ఆయనకు]] తెలుసు. తాను తిరస్కరించబడతానని, ద్రోహానికి గురవుతానని, ఒంటరిగా బాధపడాల్సి వస్తుందని [[ఆయనకు]] తెలుసు. మరణంపై, సమాధిపై విజయం సాధించడానికి మానవాళి యొక్క ప్రతి పాపాన్ని, ప్రతి దుఃఖాన్ని, ప్రతి బాధను, ప్రతి శ్రమను తనపై వేసుకుని, ప్రతి రంధ్రం నుండి రక్తం కారుస్తూ భరించాల్సిన ఊహించలేని మూల్యం చెల్లించాలని, [[ఆయన]] సృష్టించిన ప్రతి ఆనందాన్ని సైతం తనపై మోసుకోవాల్సి ఉంటుందని [[ఆయనకు]] తెలుసు. ఓహో! మనల్ని సంపూర్ణంగా ఆదరించడం ఎలాగో తెలుసుకోవడానికి ఆ చేదు గిన్నెను త్రాగడానికి [[ఆయన]] ఎంత దయామయుడు!",
+        "పాపం మరియు మరణపు వెలను చెల్లించి, [[ఆయన]] మనల్ని తన సొంతం చేసుకున్నాడు; మన పాపాలను విడిచిపెట్టడం ద్వారా, మనము [[ఆయనకు]] రుణపడి ఉండగలము.",
         "[[క్రీస్తు]] జన్మ నిశ్శబ్దమైనది, వెచ్చనైనది, ఖచ్చితమైనది — అది మీ కోసం, మీ ప్రేమగల పరలోకపు తండ్రి నుండి.",
         "ఈ విషయాలను [[యేసు క్రీస్తు]] యొక్క మహిమగల నామంలో పంచుకుంటున్నాను. ఆమేన్.",
         "మీరు ఈ లేఖను చదువుతున్నారంటే, [[క్రీస్తు]] ద్వారా నేను శ్రద్ధ వహించి, ప్రేమించి, సహవాసం చేయడానికి ఆశీర్వదించబడిన వ్యక్తి మీరని మీకు తెలియాలని కోరుకుంటున్నాను. మీకు ఎంతో, ఎంతో ఆనందకరమైన క్రిస్మస్ శుభాకాంక్షలు."
@@ -157,6 +161,12 @@
   const iconSnow = btnSnow.querySelector(".icon-snow");
   const iconFlurry = btnSnow.querySelector(".icon-flurry");
   const iconSnowOff = btnSnow.querySelector(".icon-snow-off");
+
+  const bgMusic = document.getElementById("bgMusic");
+  const btnMusic = document.getElementById("btnMusic");
+  const musicLabel = document.getElementById("musicLabel");
+  const iconMusicOn = btnMusic.querySelector(".icon-music-on");
+  const iconMusicOff = btnMusic.querySelector(".icon-music-off");
 
   // Create 10 reusable paragraph elements up front
   const pNodes = CONTENT.en.paragraphs.map(() => {
@@ -324,6 +334,7 @@
     replayLabel.textContent = c.replayLabel;
     fullLabel.textContent = c.fullLabel;
     speedTextLabel.textContent = c.speedTextLabel;
+    musicLabel.textContent = c.musicLabel;
     snowLabel.textContent = c.snowLabels[SNOW_MODES[snowModeIdx].key];
     updatePlayPauseUI();
   }
@@ -513,6 +524,7 @@
     titleLine2.textContent = c.title[1];
     ornament.className = "ornament drawn instant";
     c.paragraphs.forEach((raw, i) => renderRichFull(pNodes[i].span, raw));
+    letterCard.style.height = "";
     letterCard.style.minHeight = "";
 
     const cs = getComputedStyle(scene);
@@ -544,6 +556,8 @@
     }
 
     const finalH = Math.min(availH, Math.ceil(letterCard.getBoundingClientRect().height));
+    // Lock exact height so nothing shifts upward when typing ends or Full is clicked
+    letterCard.style.height = `${finalH}px`;
     letterCard.style.minHeight = `${finalH}px`;
 
     // Restore live typing state cleanly
@@ -675,6 +689,24 @@
     }
   }
 
+  // Add delicate golden candlelight stardust motes floating behind the note
+  const motes = [];
+  function syncMoteCount() {
+    const target = SNOW_MODES[snowModeIdx].key === "off" ? 0 : Math.round(22 * Math.max(0.6, Math.min(1.25, width / 1280)));
+    while (motes.length < target) {
+      motes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1.2 + Math.random() * 2.1,
+        vy: -(0.08 + Math.random() * 0.16),
+        vx: (Math.random() - 0.5) * 0.18,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.015 + Math.random() * 0.02
+      });
+    }
+    if (motes.length > target) motes.length = target;
+  }
+
   function animateSnow() {
     if (document.hidden) {
       rafSnowId = null;
@@ -749,6 +781,20 @@
           : `rgba(255, 253, 250, ${b.life * 0.9})`;
         ctx.fill();
       }
+    }
+
+    // Draw soft rising golden candlelight stardust motes behind the note
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      m.phase += m.freq;
+      m.x += m.vx + Math.sin(m.phase) * 0.18;
+      m.y += m.vy;
+      if (m.y < -12) { m.y = height + 10; m.x = Math.random() * width; }
+      const glow = 0.18 + 0.34 * (0.5 + 0.5 * Math.sin(m.phase * 1.4));
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 224, 152, ${glow.toFixed(3)})`;
+      ctx.fill();
     }
 
     rafSnowId = requestAnimationFrame(animateSnow);
@@ -888,7 +934,71 @@
     btnSnow.classList.toggle("active", mode.active);
     updateSnowIcon();
     syncFlakeCount();
+    syncMoteCount();
     showToast(CONTENT[currentLang].toastSnow(mode.active ? snowLabel.textContent : ""));
+  });
+
+  // ========================================================================
+  // 6b. Background Music (auto-plays 2s after opening; falls back on tap if blocked)
+  // ========================================================================
+  let musicUserMuted = false;
+  let musicHasError = false;
+  let musicUnlockArmed = false;
+
+  function updateMusicUI(isPlaying) {
+    btnMusic.classList.toggle("active", isPlaying);
+    btnMusic.setAttribute("aria-pressed", String(isPlaying));
+    iconMusicOn.toggleAttribute("hidden", !isPlaying);
+    iconMusicOff.toggleAttribute("hidden", isPlaying);
+  }
+
+  function tryPlayMusic(fromUserClick) {
+    if (musicUserMuted && !fromUserClick) return;
+    if (musicHasError) {
+      if (fromUserClick) showToast(CONTENT[currentLang].toastMusicMissing);
+      return;
+    }
+    const p = bgMusic.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        updateMusicUI(true);
+      }).catch(() => {
+        updateMusicUI(false);
+        // Browser blocked unmuted autoplay: gently start on the very first user tap
+        if (!musicUnlockArmed && !musicUserMuted) {
+          musicUnlockArmed = true;
+          const unlock = (ev) => {
+            if (ev.target.closest("#btnMusic")) return;
+            document.removeEventListener("pointerdown", unlock);
+            musicUnlockArmed = false;
+            tryPlayMusic(false);
+          };
+          document.addEventListener("pointerdown", unlock, { passive: true });
+        }
+      });
+    }
+  }
+
+  bgMusic.addEventListener("error", () => {
+    musicHasError = true;
+    updateMusicUI(false);
+  });
+
+  btnMusic.addEventListener("click", () => {
+    if (musicHasError) {
+      showToast(CONTENT[currentLang].toastMusicMissing);
+      return;
+    }
+    if (bgMusic.paused) {
+      musicUserMuted = false;
+      tryPlayMusic(true);
+      showToast(CONTENT[currentLang].toastMusic(true));
+    } else {
+      musicUserMuted = true;
+      bgMusic.pause();
+      updateMusicUI(false);
+      showToast(CONTENT[currentLang].toastMusic(false));
+    }
   });
 
   window.addEventListener("resize", () => {
@@ -912,12 +1022,16 @@
   applyLangChrome();
   resizeCanvas();
   syncFlakeCount();
+  syncMoteCount();
   btnSnow.classList.toggle("active", SNOW_MODES[snowModeIdx].active);
   updateSnowIcon();
   speedLabel.textContent = SPEEDS[speedIdx].label;
 
   rafSnowId = requestAnimationFrame(animateSnow);
   if (finePointer) rafParId = requestAnimationFrame(updateParallax);
+
+  // Attempt background music auto-play 2 seconds after the site opens
+  setTimeout(() => tryPlayMusic(false), 2000);
 
   const startFull = params.has("full") || prefersReducedMotion;
   fitCard();

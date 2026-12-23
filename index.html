@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>He Had No Crown — A Christmas Letter</title>
   <meta name="description" content="An interactive live Christmas greeting card: He had no crown, yet He was the King of Heaven and Earth. Available in English and Telugu. By Arnold Sujan Katru." />
-  <meta name="theme-color" content="#4c1f24" />
+  <meta name="theme-color" content="#64252d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="A live handwritten Christmas card in English & Telugu by Arnold Sujan Katru." />
   <meta name="twitter:image" content="https://askhope.github.io/christmas-letter/assets/og-card.jpg" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c1f24'/%3E%3Cg stroke='%23f6e4b5' stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3Cpath d='M26 16l6 5 6-5M26 48l6-5 6 5M16 30l7-1-3-7M48 34l-7 1 3 7M16 34l7 1-3 7M48 30l-7-1 3-7'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2364252d'/%3E%3Cg stroke='%23f6e4b5' stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3Cpath d='M26 16l6 5 6-5M26 48l6-5 6 5M16 30l7-1-3-7M48 34l-7 1 3 7M16 34l7 1-3 7M48 30l-7-1 3-7'/%3E%3C/g%3E%3C/svg%3E" />
 
   <link rel="preload" as="image" href="assets/linen-hd.jpg?v=6" />
   <link rel="preload" as="image" href="assets/garland-tr.jpg?v=5" />
@@ -35,10 +35,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,600;1,700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
-  <!-- Native vector woven burgundy linen folds & directional key lighting -->
+  <!-- Authentic sharpened red linen cloth fold lighting -->
   <div class="linen-lighting" aria-hidden="true"></div>
 
   <!-- Dynamic full-resolution corner decorations pinned flush to the screen edges -->
@@ -48,6 +48,7 @@
     <span class="bulb" style="left: 67.80%; top: 10.39%; --delay: 1.1s; --dur: 3.7s;"></span>
     <span class="bulb" style="left: 91.22%; top: 31.84%; --delay: 0.5s; --dur: 2.8s;"></span>
     <span class="bulb" style="left: 93.05%; top: 81.18%; --delay: 1.8s; --dur: 3.4s;"></span>
+    <span class="bauble-glint" style="left: 73.2%; top: 57.5%; --delay: 0.6s;"></span>
   </div>
 
   <div class="garland garland-bl" id="garlandBL" aria-hidden="true">
@@ -56,14 +57,17 @@
     <span class="bulb" style="left: 6.84%; top: 58.92%; --delay: 1.6s; --dur: 2.9s;"></span>
     <span class="bulb" style="left: 31.65%; top: 83.24%; --delay: 0.9s; --dur: 3.8s;"></span>
     <span class="bulb" style="left: 68.10%; top: 95.27%; --delay: 2.1s; --dur: 3.2s;"></span>
+    <span class="bauble-glint" style="left: 22.8%; top: 40.6%; --delay: 2.9s;"></span>
   </div>
 
-  <!-- Interactive high-DPI snowfall canvas strictly BEHIND the letter note -->
+  <!-- Interactive high-DPI snow + golden candlelight bokeh canvas (STRICTLY BEHIND the letter note) -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- Zero-scroll centered letter stage with dedicated right-side control gutter -->
   <main class="scene" aria-label="Christmas Greeting Card">
     <div class="card-stage" id="cardStage">
+      <!-- Subtle breathing candlelight aura & soft shadow behind cotton paper -->
+      <div class="card-glow" aria-hidden="true"></div>
       <div class="card-shadow" aria-hidden="true"></div>
 
       <article class="letter-card" id="letterCard" aria-live="polite" aria-atomic="false">
@@ -137,13 +141,13 @@
         <noscript>
           <div class="noscript-letter">
             <h1 class="letter-title">He had no crown, yet He was the<br />King of Heaven and Earth.</h1>
-            <p>He was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to <strong class="christ-hl">Christ</strong> Himself.</p>
-            <p>A prince’s birth is celebrated with grandeur, but this Babe had no crib to sleep in and no house to dwell in.</p>
-            <p>Mary and Joseph welcomed Him in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.</p>
+            <p><strong class="christ-hl">He</strong> was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to <strong class="christ-hl">Christ</strong> <strong class="christ-hl">Himself</strong>.</p>
+            <p>A prince’s birth is celebrated with grandeur, but this <strong class="christ-hl">Babe</strong> had no crib to sleep in and no house to dwell in.</p>
+            <p>Mary and Joseph welcomed <strong class="christ-hl">Him</strong> in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.</p>
             <p>But the signs began to show.</p>
-            <p>Wise men travelled from afar, bringing gifts and bowing before Him, and the people who called Him the Messiah marked the crowning of a true King, a true Savior, and a true Redeemer. The One who could not withstand the death of someone close to Him wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same Babe of Bethlehem knew what lay ahead of Him.</p>
-            <p>He knew that one day, many who welcomed Him would turn away. He knew that He would be rejected, betrayed, and left to suffer alone. He knew that victory over death and the grave would come at an unimaginable cost of Him bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by Him now inflicted upon him, And O’ how merciful He was to drink from the bitter cup to know how to succor us fully.</p>
-            <p>By paying the price of sin and death, He owned us, and by giving up our sins, we can owe Him.</p>
+            <p>Wise men travelled from afar, bringing gifts and bowing before <strong class="christ-hl">Him</strong>, and the people who called <strong class="christ-hl">Him</strong> the <strong class="christ-hl">Messiah</strong> marked the crowning of a true <strong class="christ-hl">King</strong>, a true <strong class="christ-hl">Savior</strong>, and a true <strong class="christ-hl">Redeemer</strong>. <strong class="christ-hl">The One</strong> who could not withstand the death of someone close to <strong class="christ-hl">Him</strong> wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same <strong class="christ-hl">Babe of Bethlehem</strong> knew what lay ahead of <strong class="christ-hl">Him</strong>.</p>
+            <p><strong class="christ-hl">He</strong> knew that one day, many who welcomed <strong class="christ-hl">Him</strong> would turn away. <strong class="christ-hl">He</strong> knew that <strong class="christ-hl">He</strong> would be rejected, betrayed, and left to suffer alone. <strong class="christ-hl">He</strong> knew that victory over death and the grave would come at an unimaginable cost of <strong class="christ-hl">Him</strong> bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by <strong class="christ-hl">Him</strong> now inflicted upon <strong class="christ-hl">him</strong>, And O’ how merciful <strong class="christ-hl">He</strong> was to drink from the bitter cup to know how to succor us fully.</p>
+            <p>By paying the price of sin and death, <strong class="christ-hl">He</strong> owned us, and by giving up our sins, we can owe <strong class="christ-hl">Him</strong>.</p>
             <p>The birth of <strong class="christ-hl">Christ</strong> is silent, warm, and precise, and it is for you, from your loving Heavenly Father.</p>
             <p>I share these things in the glorious name of <strong class="christ-hl">Jesus Christ</strong>. Amen.</p>
             <p>If you are reading this letter, I just want you to know that you are someone I have cared for, loved, and been blessed to associate with through <strong class="christ-hl">Christ</strong>. I wish you a very, very Merry Christmas.</p>
@@ -154,7 +158,10 @@
     </div>
   </main>
 
-  <!-- Vertically stacked glassmorphic controls docked cleanly on the right edge -->
+  <!-- Background music slot: simply place your audio file at assets/music.mp3 -->
+  <audio id="bgMusic" src="assets/music.mp3" preload="auto" loop playsinline></audio>
+
+  <!-- Vertically stacked Liquid Glass controls docked cleanly at the bottom-right -->
   <nav class="controls" id="controlsBar" aria-label="Card controls">
     <button type="button" class="ctrl-btn lang-btn active" id="btnLangEn" title="English" aria-label="Read in English" aria-pressed="true">
       <span class="lang-code">EN</span>
@@ -184,7 +191,7 @@
       <span class="ctrl-label" id="fullLabel">Full</span>
     </button>
 
-    <button type="button" class="ctrl-btn" id="btnSpeed" title="Change typing speed" aria-label="Typing speed">
+    <button type="button" class="ctrl-btn" id="btnSpeed" title="Toggle speed (1× / 2×)" aria-label="Typing speed">
       <span class="speed-badge" id="speedLabel">1×</span>
       <span class="ctrl-label" id="speedTextLabel">Speed</span>
     </button>
@@ -192,20 +199,17 @@
     <span class="ctrl-sep" aria-hidden="true"></span>
 
     <button type="button" class="ctrl-btn active" id="btnSnow" title="Toggle snow / flurry" aria-label="Snow animation">
-      <!-- Gentle snow icon -->
       <svg class="icon-snow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="12" y1="2.5" x2="12" y2="21.5"/>
         <line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/>
         <line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/>
         <path d="M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2"/>
       </svg>
-      <!-- Flurry icon (multi-crystal swirling snow) -->
       <svg class="icon-flurry" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
         <path d="M12 2v7M8.8 5.5L15.2 5.5M9.5 3.2L14.5 7.8M14.5 3.2L9.5 7.8"/>
         <path d="M5.5 12v6M2.8 15h5.4M3.5 13l4 4M7.5 13l-4 4"/>
         <path d="M17.5 13v7M14.4 16.5h6.2M15.2 14.2l4.6 4.6M19.8 14.2l-4.6 4.6"/>
       </svg>
-      <!-- Snow off icon -->
       <svg class="icon-snow-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
         <line x1="12" y1="3" x2="12" y2="21" opacity="0.45"/>
         <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" opacity="0.45"/>
@@ -214,10 +218,25 @@
       </svg>
       <span class="ctrl-label" id="snowLabel">Snow</span>
     </button>
+
+    <button type="button" class="ctrl-btn" id="btnMusic" title="Background music" aria-label="Toggle background music" aria-pressed="false">
+      <svg class="icon-music-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+      <svg class="icon-music-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l12-2v13" opacity="0.5"/>
+        <circle cx="6" cy="18" r="3" opacity="0.5"/>
+        <circle cx="18" cy="16" r="3" opacity="0.5"/>
+        <line x1="3" y1="3" x2="21" y2="21" stroke-width="2"/>
+      </svg>
+      <span class="ctrl-label" id="musicLabel">Music</span>
+    </button>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=6" defer></script>
+  <script src="script.js?v=7" defer></script>
 </body>
 </html>

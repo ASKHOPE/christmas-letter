@@ -910,10 +910,8 @@
       sheenCurY += (sheenTargetY - sheenCurY) * 0.08;
 
       const rootStyle = document.documentElement.style;
-      cardStage.style.setProperty("--tilt-x", `${tiltCurX.toFixed(3)}deg`);
-      cardStage.style.setProperty("--tilt-y", `${tiltCurY.toFixed(3)}deg`);
-      rootStyle.setProperty("--par-x", `${parCurX.toFixed(2)}px`);
-      rootStyle.setProperty("--par-y", `${parCurY.toFixed(2)}px`);
+      rootStyle.setProperty("--par-x", `${Math.round(parCurX)}px`);
+      rootStyle.setProperty("--par-y", `${Math.round(parCurY)}px`);
       rootStyle.setProperty("--bg-par-x", `${bgParCurX.toFixed(2)}px`);
       rootStyle.setProperty("--bg-par-y", `${bgParCurY.toFixed(2)}px`);
       cardStage.style.setProperty("--sheen-x", `${sheenCurX.toFixed(1)}%`);

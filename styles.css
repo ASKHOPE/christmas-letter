@@ -229,15 +229,10 @@ body {
   animation: cardArrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Subtle 3D tilt strictly on fine-pointer desktops (zero iOS Safari compositing glitches) */
+/* Keep the letter text razor-sharp: avoid 3D rotation & GPU texture caching */
 @media (hover: hover) and (pointer: fine) and (min-width: 821px) {
-  .scene {
-    perspective: 1600px;
-  }
   .card-stage {
-    transform-style: preserve-3d;
-    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-    will-change: transform;
+    transform: none;
   }
 }
 
@@ -311,8 +306,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transform: translate3d(var(--par-x), var(--par-y), 0);
-  will-change: transform;
+  transform: translate(var(--par-x), var(--par-y));
   padding:
     calc(var(--fit) * 44px)
     calc(var(--fit) * 46px)

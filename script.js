@@ -25,8 +25,9 @@
       toastReplay: "Replaying letter",
       toastFull: "Showing full letter",
       toastSpeed: (l) => `Speed: ${l}`,
+      toastFontSize: (l) => `Text size: ${l}`,
       toastSnow: (l) => (l ? `Snow: ${l}` : "Snow paused"),
-      toastMusic: (on) => (on ? "Music playing" : "Music muted"),
+      toastMusic: (on) => (on ? "Music: On (looping)" : "Music: Off"),
       toastMusicMissing: "Add assets/music.mp3 to enable music",
       playLabel: "Play",
       pauseLabel: "Pause",
@@ -34,7 +35,10 @@
       replayLabel: "Replay",
       fullLabel: "Full",
       speedTextLabel: "Speed",
-      musicLabel: "Music",
+      fontSizeLabel: "Size",
+      musicOnLabel: "On",
+      musicOffLabel: "Off",
+      sigAria: "Arnold Sujan Katru",
       snowLabels: { gentle: "Snow", flurry: "Flurry", off: "Off" },
       title: [
         "He had no crown, yet He was the",
@@ -63,8 +67,9 @@
       toastReplay: "లేఖ మళ్ళీ ప్రారంభమవుతోంది",
       toastFull: "పూర్తి లేఖ చూపుతోంది",
       toastSpeed: (l) => `వేగం: ${l}`,
+      toastFontSize: (l) => `అక్షర పరిమాణం: ${l}`,
       toastSnow: (l) => (l ? `మంచు: ${l}` : "మంచు ఆపివేయబడింది"),
-      toastMusic: (on) => (on ? "సంగీతం ఆన్" : "సంగీతం ఆఫ్"),
+      toastMusic: (on) => (on ? "సంగీతం: ఆన్ (లూప్)" : "సంగీతం: ఆఫ్"),
       toastMusicMissing: "సంగీతం కోసం assets/music.mp3 జోడించండి",
       playLabel: "ప్లే",
       pauseLabel: "ఆపు",
@@ -72,7 +77,10 @@
       replayLabel: "మళ్ళీ",
       fullLabel: "పూర్తి",
       speedTextLabel: "వేగం",
-      musicLabel: "సంగీతం",
+      fontSizeLabel: "పరిమాణం",
+      musicOnLabel: "ఆన్",
+      musicOffLabel: "ఆఫ్",
+      sigAria: "ఆర్నాల్డ్ సుజాన్ కట్రు",
       snowLabels: { gentle: "మంచు", flurry: "ఎక్కువ", off: "ఆఫ్" },
       title: [
         "ఆయనకు కిరీటం లేదు, అయినా ఆయన",
@@ -139,9 +147,12 @@
   const letterBody = document.getElementById("letterBody");
   const toastEl = document.getElementById("toast");
 
+  const signatureWrap = document.getElementById("signatureWrap");
+  const sigSvg = signatureWrap.querySelector(".signature-svg");
   const sigImg = document.getElementById("sigImg");
   const sigPathEls = Array.from(document.querySelectorAll("#sigMaskPaths path"));
   const sigNib = document.getElementById("sigNib");
+  const sigTe = document.getElementById("signatureTe");
 
   const btnLangEn = document.getElementById("btnLangEn");
   const btnLangTe = document.getElementById("btnLangTe");
@@ -156,6 +167,9 @@
   const btnSpeed = document.getElementById("btnSpeed");
   const speedLabel = document.getElementById("speedLabel");
   const speedTextLabel = document.getElementById("speedTextLabel");
+  const btnFontSize = document.getElementById("btnFontSize");
+  const fontSizeBadge = document.getElementById("fontSizeBadge");
+  const fontSizeLabel = document.getElementById("fontSizeLabel");
   const btnSnow = document.getElementById("btnSnow");
   const snowLabel = document.getElementById("snowLabel");
   const iconSnow = btnSnow.querySelector(".icon-snow");
@@ -163,10 +177,49 @@
   const iconSnowOff = btnSnow.querySelector(".icon-snow-off");
 
   const bgMusic = document.getElementById("bgMusic");
+  bgMusic.volume = 0.7;
   const btnMusic = document.getElementById("btnMusic");
   const musicLabel = document.getElementById("musicLabel");
   const iconMusicOn = btnMusic.querySelector(".icon-music-on");
   const iconMusicOff = btnMusic.querySelector(".icon-music-off");
+
+  const controlsBar = document.getElementById("controlsBar");
+  const btnControlsToggle = document.getElementById("btnControlsToggle");
+  const iconExpand = btnControlsToggle.querySelector(".icon-expand");
+  const iconCollapse = btnControlsToggle.querySelector(".icon-collapse");
+
+  const setupOverlay = document.getElementById("setupOverlay");
+  const popLangEn = document.getElementById("popLangEn");
+  const popLangTe = document.getElementById("popLangTe");
+  const popSize1x = document.getElementById("popSize1x");
+  const popSize2x = document.getElementById("popSize2x");
+  const popSpeed1x = document.getElementById("popSpeed1x");
+  const popSpeed2x = document.getElementById("popSpeed2x");
+  const popMusicOn = document.getElementById("popMusicOn");
+  const popMusicOff = document.getElementById("popMusicOff");
+  const btnSetupContinue = document.getElementById("btnSetupContinue");
+
+  const isMobileViewport = () =>
+    window.matchMedia("(max-width: 820px), (orientation: landscape) and (max-height: 540px)").matches;
+
+  function setControlsCollapsed(collapsed) {
+    controlsBar.classList.toggle("collapsed", collapsed);
+    btnControlsToggle.setAttribute("aria-expanded", String(!collapsed));
+    btnControlsToggle.setAttribute("aria-label", collapsed ? "Expand controls" : "Minimize controls");
+    iconExpand.toggleAttribute("hidden", !collapsed);
+    iconCollapse.toggleAttribute("hidden", collapsed);
+  }
+
+  function syncPopupPills() {
+    popLangEn.classList.toggle("active", currentLang === "en");
+    popLangTe.classList.toggle("active", currentLang === "te");
+    popSize1x.classList.toggle("active", !isFont2x);
+    popSize2x.classList.toggle("active", isFont2x);
+    popSpeed1x.classList.toggle("active", speedIdx === 0);
+    popSpeed2x.classList.toggle("active", speedIdx === 1);
+    popMusicOn.classList.toggle("active", !musicUserMuted);
+    popMusicOff.classList.toggle("active", musicUserMuted);
+  }
 
   // Create 10 reusable paragraph elements up front
   const pNodes = CONTENT.en.paragraphs.map(() => {
@@ -206,8 +259,16 @@
     sigNib.setAttribute("opacity", "0");
   }
 
+  function syncSignatureLanguage() {
+    const isTe = currentLang === "te";
+    sigSvg.toggleAttribute("hidden", isTe);
+    sigTe.toggleAttribute("hidden", !isTe);
+    signatureWrap.setAttribute("aria-label", CONTENT[currentLang].sigAria);
+  }
+
   function resetSignature() {
     stopSigAnim();
+    syncSignatureLanguage();
     // Hide the signature image & every stroke path so zero round-cap dots appear early!
     sigImg.style.opacity = "0";
     sigImg.style.visibility = "hidden";
@@ -215,10 +276,17 @@
       el.style.visibility = "hidden";
       el.style.strokeDashoffset = `${sigLengths[i]}`;
     });
+    sigTe.classList.remove("writing", "revealed");
   }
 
   function revealSignatureInstant() {
     stopSigAnim();
+    syncSignatureLanguage();
+    if (currentLang === "te") {
+      sigTe.classList.remove("writing");
+      sigTe.classList.add("revealed");
+      return;
+    }
     sigImg.style.opacity = "1";
     sigImg.style.visibility = "visible";
     sigPathEls.forEach((el) => {
@@ -229,6 +297,11 @@
 
   function animateSignatureWrite() {
     resetSignature();
+    if (currentLang === "te") {
+      void sigTe.offsetWidth;
+      sigTe.classList.add("writing");
+      return;
+    }
     sigImg.style.opacity = "1";
     sigImg.style.visibility = "visible";
     sigStartTime = performance.now();
@@ -334,8 +407,10 @@
     replayLabel.textContent = c.replayLabel;
     fullLabel.textContent = c.fullLabel;
     speedTextLabel.textContent = c.speedTextLabel;
-    musicLabel.textContent = c.musicLabel;
+    fontSizeLabel.textContent = c.fontSizeLabel;
+    musicLabel.textContent = !bgMusic.paused ? c.musicOnLabel : c.musicOffLabel;
     snowLabel.textContent = c.snowLabels[SNOW_MODES[snowModeIdx].key];
+    syncSignatureLanguage();
     updatePlayPauseUI();
   }
 
@@ -510,6 +585,9 @@
   // 3. Dynamic Zero-Scroll Auto-Fit (works seamlessly for English & Telugu)
   // ========================================================================
   function fitCard() {
+    const prevFont2x = letterCard.classList.contains("font-2x");
+    if (prevFont2x) letterCard.classList.remove("font-2x");
+
     const prevT1 = titleLine1.textContent;
     const prevT2 = titleLine2.textContent;
     const prevOrnClass = ornament.className;
@@ -559,6 +637,13 @@
     // Lock exact height so nothing shifts upward when typing ends or Full is clicked
     letterCard.style.height = `${finalH}px`;
     letterCard.style.minHeight = `${finalH}px`;
+
+    // Re-apply 2× font mode after computing the crisp 1× base scale so text genuinely doubles
+    if (prevFont2x) {
+      letterCard.classList.add("font-2x");
+      letterCard.style.height = `${availH}px`;
+      letterCard.style.minHeight = `${availH}px`;
+    }
 
     // Restore live typing state cleanly
     titleLine1.textContent = prevT1;
@@ -917,6 +1002,7 @@
   btnSpeed.addEventListener("click", () => {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
     speedLabel.textContent = SPEEDS[speedIdx].label;
+    syncPopupPills();
     showToast(CONTENT[currentLang].toastSpeed(SPEEDS[speedIdx].label));
   });
 
@@ -926,6 +1012,81 @@
     iconFlurry.toggleAttribute("hidden", key !== "flurry");
     iconSnowOff.toggleAttribute("hidden", key !== "off");
   }
+
+  let isFont2x = false;
+  function applyFontSize(use2x, showMsg) {
+    isFont2x = use2x;
+    letterCard.classList.toggle("font-2x", isFont2x);
+    fontSizeBadge.textContent = isFont2x ? "2\u00d7" : "1\u00d7";
+    btnFontSize.classList.toggle("active", isFont2x);
+    btnFontSize.setAttribute("aria-pressed", String(isFont2x));
+    btnFontSize.setAttribute("aria-label", isFont2x ? "Text size 2\u00d7" : "Text size 1\u00d7");
+    if (isFont2x) {
+      const cs = getComputedStyle(scene);
+      const availH = Math.max(
+        240,
+        scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      );
+      letterCard.style.height = `${availH}px`;
+      letterCard.style.minHeight = `${availH}px`;
+    } else {
+      letterCard.scrollTop = 0;
+      fitCard();
+    }
+    syncPopupPills();
+    if (showMsg) showToast(CONTENT[currentLang].toastFontSize(isFont2x ? "2\u00d7" : "1\u00d7"));
+  }
+
+  btnFontSize.addEventListener("click", () => applyFontSize(!isFont2x, true));
+
+  btnControlsToggle.addEventListener("click", () => {
+    setControlsCollapsed(!controlsBar.classList.contains("collapsed"));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (isMobileViewport() && !controlsBar.classList.contains("collapsed") && !e.target.closest("#controlsBar") && !e.target.closest("#setupOverlay")) {
+      setControlsCollapsed(true);
+    }
+  });
+
+  popLangEn.addEventListener("click", () => { setLanguage("en"); syncPopupPills(); });
+  popLangTe.addEventListener("click", () => { setLanguage("te"); syncPopupPills(); });
+  popSize1x.addEventListener("click", () => applyFontSize(false, false));
+  popSize2x.addEventListener("click", () => applyFontSize(true, false));
+  popSpeed1x.addEventListener("click", () => {
+    speedIdx = 0;
+    speedLabel.textContent = SPEEDS[speedIdx].label;
+    syncPopupPills();
+  });
+  popSpeed2x.addEventListener("click", () => {
+    speedIdx = 1;
+    speedLabel.textContent = SPEEDS[speedIdx].label;
+    syncPopupPills();
+  });
+  popMusicOn.addEventListener("click", () => {
+    musicUserMuted = false;
+    syncPopupPills();
+  });
+  popMusicOff.addEventListener("click", () => {
+    musicUserMuted = true;
+    bgMusic.pause();
+    updateMusicUI(false);
+    syncPopupPills();
+  });
+
+  btnSetupContinue.addEventListener("click", () => {
+    setupOverlay.setAttribute("hidden", "");
+    setControlsCollapsed(true);
+    if (!musicUserMuted) {
+      bgMusic.volume = 0.7;
+      tryPlayMusic(true);
+    }
+    if (startFull) {
+      finishTyping(true);
+    } else {
+      resetAndStart();
+    }
+  });
 
   btnSnow.addEventListener("click", () => {
     snowModeIdx = (snowModeIdx + 1) % SNOW_MODES.length;
@@ -946,8 +1107,11 @@
   let musicUnlockArmed = false;
 
   function updateMusicUI(isPlaying) {
+    const c = CONTENT[currentLang];
     btnMusic.classList.toggle("active", isPlaying);
     btnMusic.setAttribute("aria-pressed", String(isPlaying));
+    btnMusic.setAttribute("aria-label", isPlaying ? "Turn music off" : "Turn music on");
+    musicLabel.textContent = isPlaying ? c.musicOnLabel : c.musicOffLabel;
     iconMusicOn.toggleAttribute("hidden", !isPlaying);
     iconMusicOff.toggleAttribute("hidden", isPlaying);
   }
@@ -1030,10 +1194,11 @@
   rafSnowId = requestAnimationFrame(animateSnow);
   if (finePointer) rafParId = requestAnimationFrame(updateParallax);
 
-  // Attempt background music auto-play 2 seconds after the site opens
-  setTimeout(() => tryPlayMusic(false), 2000);
-
   const startFull = params.has("full") || prefersReducedMotion;
+  const openMobilePopup = isMobileViewport() && !startFull;
+  setControlsCollapsed(isMobileViewport());
+  syncPopupPills();
+
   fitCard();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
@@ -1042,10 +1207,17 @@
     });
   }
 
-  if (startFull) {
-    finishTyping(true);
-  } else {
+  if (openMobilePopup) {
+    setupOverlay.removeAttribute("hidden");
     updatePlayPauseUI();
-    scheduleNext(400);
+  } else {
+    // Attempt background music auto-play 2 seconds after the site opens (at 70% volume)
+    setTimeout(() => tryPlayMusic(false), 2000);
+    if (startFull) {
+      finishTyping(true);
+    } else {
+      updatePlayPauseUI();
+      scheduleNext(400);
+    }
   }
 })();

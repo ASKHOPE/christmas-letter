@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,600;1,700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Authentic sharpened red linen cloth fold lighting -->
@@ -135,6 +135,7 @@
               <image id="sigImg" href="assets/signature.png" x="0" y="0" width="345" height="72" mask="url(#sigMask)" style="opacity:0;visibility:hidden;" />
               <circle id="sigNib" cx="24" cy="52" r="9" fill="url(#nibGlow)" opacity="0" />
             </svg>
+            <div class="signature-te" id="signatureTe" hidden>ఆర్నాల్డ్ సుజాన్ కట్రు</div>
           </div>
         </footer>
 
@@ -163,80 +164,141 @@
 
   <!-- Vertically stacked Liquid Glass controls docked cleanly at the bottom-right -->
   <nav class="controls" id="controlsBar" aria-label="Card controls">
-    <button type="button" class="ctrl-btn lang-btn active" id="btnLangEn" title="English" aria-label="Read in English" aria-pressed="true">
-      <span class="lang-code">EN</span>
-      <span class="ctrl-label">English</span>
-    </button>
+    <div class="controls-items" id="controlsItems">
+      <button type="button" class="ctrl-btn lang-btn active" id="btnLangEn" title="English" aria-label="Read in English" aria-pressed="true">
+        <span class="lang-code">EN</span>
+        <span class="ctrl-label">English</span>
+      </button>
 
-    <button type="button" class="ctrl-btn lang-btn" id="btnLangTe" title="తెలుగు" aria-label="Read in Telugu" aria-pressed="false">
-      <span class="lang-code">తె</span>
-      <span class="ctrl-label">తెలుగు</span>
-    </button>
+      <button type="button" class="ctrl-btn lang-btn" id="btnLangTe" title="తెలుగు" aria-label="Read in Telugu" aria-pressed="false">
+        <span class="lang-code">తె</span>
+        <span class="ctrl-label">తెలుగు</span>
+      </button>
 
-    <span class="ctrl-sep" aria-hidden="true"></span>
+      <span class="ctrl-sep" aria-hidden="true"></span>
 
-    <button type="button" class="ctrl-btn" id="btnPlayPause" title="Pause or resume typing" aria-label="Pause typing">
-      <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-      <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden><path d="M7 4.8v14.4a1 1 0 0 0 1.52.85l11.2-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8z"/></svg>
-      <span class="ctrl-label" id="playPauseLabel">Pause</span>
-    </button>
+      <button type="button" class="ctrl-btn" id="btnPlayPause" title="Pause or resume typing" aria-label="Pause typing">
+        <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden><path d="M7 4.8v14.4a1 1 0 0 0 1.52.85l11.2-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8z"/></svg>
+        <span class="ctrl-label" id="playPauseLabel">Pause</span>
+      </button>
 
-    <button type="button" class="ctrl-btn" id="btnReplay" title="Replay letter animation" aria-label="Replay letter">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-      <span class="ctrl-label" id="replayLabel">Replay</span>
-    </button>
+      <button type="button" class="ctrl-btn" id="btnReplay" title="Replay letter animation" aria-label="Replay letter">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="ctrl-label" id="replayLabel">Replay</span>
+      </button>
 
-    <button type="button" class="ctrl-btn" id="btnFull" title="Show full letter immediately" aria-label="Show full letter">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-      <span class="ctrl-label" id="fullLabel">Full</span>
-    </button>
+      <button type="button" class="ctrl-btn" id="btnFull" title="Show full letter immediately" aria-label="Show full letter">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="ctrl-label" id="fullLabel">Full</span>
+      </button>
 
-    <button type="button" class="ctrl-btn" id="btnSpeed" title="Toggle speed (1× / 2×)" aria-label="Typing speed">
-      <span class="speed-badge" id="speedLabel">1×</span>
-      <span class="ctrl-label" id="speedTextLabel">Speed</span>
-    </button>
+      <button type="button" class="ctrl-btn" id="btnSpeed" title="Toggle speed (1× / 2×)" aria-label="Typing speed">
+        <span class="speed-badge" id="speedLabel">1×</span>
+        <span class="ctrl-label" id="speedTextLabel">Speed</span>
+      </button>
 
-    <span class="ctrl-sep" aria-hidden="true"></span>
+      <button type="button" class="ctrl-btn" id="btnFontSize" title="Toggle text size (1× / 2×)" aria-label="Text size 1×" aria-pressed="false">
+        <span class="speed-badge" id="fontSizeBadge">1×</span>
+        <span class="ctrl-label" id="fontSizeLabel">Size</span>
+      </button>
 
-    <button type="button" class="ctrl-btn active" id="btnSnow" title="Toggle snow / flurry" aria-label="Snow animation">
-      <svg class="icon-snow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="12" y1="2.5" x2="12" y2="21.5"/>
-        <line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/>
-        <line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/>
-        <path d="M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2"/>
+      <span class="ctrl-sep" aria-hidden="true"></span>
+
+      <button type="button" class="ctrl-btn active" id="btnSnow" title="Toggle snow / flurry" aria-label="Snow animation">
+        <svg class="icon-snow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+          <line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/>
+          <line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/>
+          <path d="M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2"/>
+        </svg>
+        <svg class="icon-flurry" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M12 2v7M8.8 5.5L15.2 5.5M9.5 3.2L14.5 7.8M14.5 3.2L9.5 7.8"/>
+          <path d="M5.5 12v6M2.8 15h5.4M3.5 13l4 4M7.5 13l-4 4"/>
+          <path d="M17.5 13v7M14.4 16.5h6.2M15.2 14.2l4.6 4.6M19.8 14.2l-4.6 4.6"/>
+        </svg>
+        <svg class="icon-snow-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <line x1="12" y1="3" x2="12" y2="21" opacity="0.45"/>
+          <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" opacity="0.45"/>
+          <line x1="19.8" y1="7.5" x2="4.2" y2="16.5" opacity="0.45"/>
+          <line x1="4" y1="4" x2="20" y2="20" stroke-width="2"/>
+        </svg>
+        <span class="ctrl-label" id="snowLabel">Snow</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btnMusic" title="Background music" aria-label="Toggle background music" aria-pressed="false">
+        <svg class="icon-music-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
+        </svg>
+        <svg class="icon-music-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" opacity="0.5"/>
+          <circle cx="6" cy="18" r="3" opacity="0.5"/>
+          <circle cx="18" cy="16" r="3" opacity="0.5"/>
+          <line x1="3" y1="3" x2="21" y2="21" stroke-width="2"/>
+        </svg>
+        <span class="ctrl-label" id="musicLabel">Off</span>
+      </button>
+    </div>
+
+    <button type="button" class="ctrl-btn ctrl-toggle" id="btnControlsToggle" title="Expand or minimize controls" aria-label="Expand controls" aria-expanded="true">
+      <svg class="icon-expand" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
-      <svg class="icon-flurry" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-        <path d="M12 2v7M8.8 5.5L15.2 5.5M9.5 3.2L14.5 7.8M14.5 3.2L9.5 7.8"/>
-        <path d="M5.5 12v6M2.8 15h5.4M3.5 13l4 4M7.5 13l-4 4"/>
-        <path d="M17.5 13v7M14.4 16.5h6.2M15.2 14.2l4.6 4.6M19.8 14.2l-4.6 4.6"/>
+      <svg class="icon-collapse" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"/>
       </svg>
-      <svg class="icon-snow-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-        <line x1="12" y1="3" x2="12" y2="21" opacity="0.45"/>
-        <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" opacity="0.45"/>
-        <line x1="19.8" y1="7.5" x2="4.2" y2="16.5" opacity="0.45"/>
-        <line x1="4" y1="4" x2="20" y2="20" stroke-width="2"/>
-      </svg>
-      <span class="ctrl-label" id="snowLabel">Snow</span>
-    </button>
-
-    <button type="button" class="ctrl-btn" id="btnMusic" title="Background music" aria-label="Toggle background music" aria-pressed="false">
-      <svg class="icon-music-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-        <path d="M9 18V5l12-2v13"/>
-        <circle cx="6" cy="18" r="3"/>
-        <circle cx="18" cy="16" r="3"/>
-      </svg>
-      <svg class="icon-music-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 18V5l12-2v13" opacity="0.5"/>
-        <circle cx="6" cy="18" r="3" opacity="0.5"/>
-        <circle cx="18" cy="16" r="3" opacity="0.5"/>
-        <line x1="3" y1="3" x2="21" y2="21" stroke-width="2"/>
-      </svg>
-      <span class="ctrl-label" id="musicLabel">Music</span>
     </button>
   </nav>
 
+  <!-- Mobile Welcome Settings Popup (both English & Telugu shown simultaneously) -->
+  <div class="setup-overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupHeading" hidden>
+    <div class="setup-card">
+      <h2 class="setup-title" id="setupHeading">Settings <span class="setup-sep-dot">·</span> సెట్టింగ్‌లు</h2>
+      <p class="setup-sub">Choose your preferences · మీ ప్రాధాన్యతలను ఎంచుకోండి</p>
+
+      <div class="setup-group">
+        <div class="setup-label">Language · భాష</div>
+        <div class="setup-row">
+          <button type="button" class="setup-pill active" id="popLangEn">EN · English</button>
+          <button type="button" class="setup-pill" id="popLangTe">తె · తెలుగు</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <div class="setup-label">Text Size · అక్షర పరిమాణం</div>
+        <div class="setup-row">
+          <button type="button" class="setup-pill active" id="popSize1x">1×</button>
+          <button type="button" class="setup-pill" id="popSize2x">2×</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <div class="setup-label">Speed · వేగం</div>
+        <div class="setup-row">
+          <button type="button" class="setup-pill active" id="popSpeed1x">1×</button>
+          <button type="button" class="setup-pill" id="popSpeed2x">2×</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <div class="setup-label">Music (70% Loop) · సంగీతం</div>
+        <div class="setup-row">
+          <button type="button" class="setup-pill active" id="popMusicOn">On · ఆన్</button>
+          <button type="button" class="setup-pill" id="popMusicOff">Off · ఆఫ్</button>
+        </div>
+      </div>
+
+      <button type="button" class="setup-continue" id="btnSetupContinue">
+        Continue · కొనసాగించు
+      </button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=7" defer></script>
+  <script src="script.js?v=9" defer></script>
 </body>
 </html>

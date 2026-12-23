@@ -20,6 +20,7 @@
 
   /* Dynamically calculated by fitCard() so the whole letter always fits zero-scroll */
   --fit: 1;
+  --font-mult: 1;
 
   --tilt-x: 0deg;
   --tilt-y: 0deg;
@@ -359,6 +360,30 @@ body {
   box-shadow: inset 0 0 0 1px rgba(175, 160, 134, 0.25);
 }
 
+/* When 2× text size is toggled on, let the letter scroll smoothly inside the card */
+.letter-card.font-2x {
+  --font-mult: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(156, 28, 41, 0.35) transparent;
+}
+
+.letter-card.font-2x::-webkit-scrollbar {
+  width: 6px;
+}
+
+.letter-card.font-2x::-webkit-scrollbar-thumb {
+  background: rgba(156, 28, 41, 0.32);
+  border-radius: 999px;
+}
+
+.letter-card.font-2x::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 /* Native vector subtle cotton paper fiber grain (infinite Retina sharpness) */
 .paper-grain {
   position: absolute;
@@ -414,7 +439,7 @@ html[lang="te"] body {
 
 .letter-title {
   margin: 0 auto;
-  font-size: calc(var(--fit) * 26px);
+  font-size: calc(var(--fit) * var(--font-mult) * 26px);
   font-style: italic;
   font-weight: 600;
   line-height: 1.24;
@@ -428,7 +453,7 @@ html[lang="te"] body {
 html[lang="te"] .letter-title {
   font-style: normal;
   font-weight: 700;
-  font-size: calc(var(--fit) * 24px);
+  font-size: calc(var(--fit) * var(--font-mult) * 24px);
   line-height: 1.38;
   letter-spacing: 0;
   min-height: 2.76em;
@@ -482,12 +507,12 @@ html[lang="te"] .letter-title {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: calc(var(--fit) * 11px);
+  gap: calc(var(--fit) * var(--font-mult) * 11px);
 }
 
 .letter-p {
   margin: 0;
-  font-size: calc(var(--fit) * 14.3px);
+  font-size: calc(var(--fit) * var(--font-mult) * 14.3px);
   line-height: 1.48;
   font-weight: 400;
   color: var(--ink);
@@ -496,7 +521,7 @@ html[lang="te"] .letter-title {
 }
 
 html[lang="te"] .letter-p {
-  font-size: calc(var(--fit) * 13.8px);
+  font-size: calc(var(--fit) * var(--font-mult) * 13.8px);
   line-height: 1.56;
   letter-spacing: 0;
 }
@@ -574,6 +599,54 @@ html[lang="te"] .letter-p {
   aspect-ratio: 345 / 72;
 }
 
+html[lang="te"] .signature-wrap {
+  width: auto;
+  max-width: 90%;
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: calc(var(--fit) * 44px);
+}
+
+.signature-te {
+  font-family: "Noto Serif Telugu", "Kohinoor Telugu", "Nirmala UI", serif;
+  font-weight: 700;
+  font-size: calc(var(--fit) * var(--font-mult) * 19.5px);
+  line-height: 1.4;
+  color: var(--signature);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  clip-path: inset(0 100% 0 0);
+  -webkit-clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.signature-te.revealed {
+  opacity: 1;
+  clip-path: inset(0 0% 0 0);
+  -webkit-clip-path: inset(0 0% 0 0);
+}
+
+.signature-te.writing {
+  opacity: 1;
+  animation: teSigWrite 2.4s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+@keyframes teSigWrite {
+  from {
+    clip-path: inset(0 100% 0 0);
+    -webkit-clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+    -webkit-clip-path: inset(0 0% 0 0);
+  }
+}
+
 .signature-svg {
   display: block;
   width: 100%;
@@ -633,6 +706,180 @@ html[lang="te"] .letter-p {
     0 16px 40px rgba(8, 1, 3, 0.48),
     0 4px 12px rgba(8, 1, 3, 0.26);
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s ease, border-radius 0.24s ease;
+}
+
+.controls-items {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.controls-items::-webkit-scrollbar {
+  display: none;
+}
+
+.controls.collapsed {
+  width: 48px;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.controls.collapsed .controls-items {
+  display: none;
+}
+
+.ctrl-toggle {
+  min-height: 36px;
+  border-radius: 999px;
+  color: #ffe8ad;
+}
+
+.controls.collapsed .ctrl-toggle {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+
+/* ==========================================================================
+   Mobile Welcome Settings Popup (Bilingual English + Telugu Liquid Glass)
+   ========================================================================== */
+
+.setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 4, 8, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: setupFadeIn 0.28s ease both;
+}
+
+@keyframes setupFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.setup-card {
+  width: min(100%, 350px);
+  padding: 22px 20px 20px;
+  border-radius: 26px;
+  color: #fff8ee;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Serif Telugu", Roboto, sans-serif;
+  background: linear-gradient(
+    158deg,
+    rgba(255, 240, 230, 0.20) 0%,
+    rgba(92, 26, 36, 0.58) 46%,
+    rgba(30, 7, 12, 0.78) 100%
+  );
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 234, 204, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.42),
+    0 24px 56px rgba(6, 1, 2, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setup-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  text-align: center;
+  color: #ffe8ad;
+  letter-spacing: 0.01em;
+}
+
+.setup-sep-dot {
+  opacity: 0.55;
+  margin: 0 3px;
+}
+
+.setup-sub {
+  margin: -8px 0 2px;
+  font-size: 0.76rem;
+  text-align: center;
+  color: rgba(255, 242, 224, 0.80);
+}
+
+.setup-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setup-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: rgba(255, 236, 208, 0.86);
+  letter-spacing: 0.02em;
+}
+
+.setup-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.setup-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(255, 236, 212, 0.22);
+  background: rgba(255, 245, 232, 0.08);
+  color: rgba(255, 248, 238, 0.88);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 10px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+}
+
+.setup-pill:active {
+  transform: scale(0.96);
+}
+
+.setup-pill.active {
+  color: #ffe8ad;
+  background: linear-gradient(155deg, rgba(255, 226, 152, 0.30) 0%, rgba(212, 152, 72, 0.18) 100%);
+  border-color: rgba(255, 228, 168, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.32);
+}
+
+.setup-continue {
+  margin-top: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(255, 232, 178, 0.55);
+  background: linear-gradient(135deg, #b82534 0%, #8b1623 100%);
+  color: #fff8ea;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 13px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.35),
+    0 10px 24px rgba(10, 1, 3, 0.42);
+  transition: transform 0.14s ease, filter 0.2s ease;
+}
+
+.setup-continue:active {
+  transform: scale(0.97);
 }
 
 .ctrl-btn {
@@ -798,7 +1045,7 @@ html[lang="te"] .letter-p {
   .scene {
     padding:
       max(10px, calc(env(safe-area-inset-top) + 6px))
-      max(62px, calc(env(safe-area-inset-right) + 56px))
+      max(52px, calc(env(safe-area-inset-right) + 46px))
       max(10px, calc(env(safe-area-inset-bottom) + 6px))
       max(20px, calc(env(safe-area-inset-left) + 12px));
   }
@@ -817,8 +1064,13 @@ html[lang="te"] .letter-p {
     gap: 2px;
     border-radius: 20px;
   }
+  .controls.collapsed {
+    width: 44px;
+    padding: 3px;
+    border-radius: 999px;
+  }
   .ctrl-btn {
-    min-height: 33px;
+    min-height: 29px;
     padding: 3px 2px;
     border-radius: 12px;
   }
@@ -852,18 +1104,18 @@ html[lang="te"] .letter-p {
 }
 
 /* Portrait Phones (iPhone SE, 12–16, Pro Max & Android <= 620px):
-   Slim 42px vertical icon rail strictly beside the card (zero overlap!) */
+   Controls collapse to a sleek bottom-right expand button so the card fills the screen */
 @media (max-width: 620px) and (orientation: portrait) {
   .scene {
     padding:
       max(14px, calc(env(safe-area-inset-top) + 10px))
-      max(56px, calc(env(safe-area-inset-right) + 50px))
+      max(14px, calc(env(safe-area-inset-right) + 10px))
       max(14px, calc(env(safe-area-inset-bottom) + 10px))
-      max(10px, calc(env(safe-area-inset-left) + 8px));
+      max(14px, calc(env(safe-area-inset-left) + 10px));
   }
   .card-stage {
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
   }
   .garland-tr {
     width: clamp(112px, 31vw, 162px);
@@ -872,16 +1124,21 @@ html[lang="te"] .letter-p {
     width: clamp(106px, 29vw, 152px);
   }
   .controls {
-    right: max(6px, calc(env(safe-area-inset-right) + 4px));
-    bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
-    width: 42px;
-    padding: 7px 4px;
+    right: max(10px, calc(env(safe-area-inset-right) + 8px));
+    bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+    width: 48px;
+    padding: 6px 4px;
     gap: 3px;
-    border-radius: 20px;
+    border-radius: 24px;
+  }
+  .controls.collapsed {
+    width: 46px;
+    padding: 4px;
+    border-radius: 999px;
   }
   .ctrl-btn {
-    min-height: 36px;
-    padding: 5px 2px;
+    min-height: 34px;
+    padding: 4px 2px;
     border-radius: 12px;
   }
   .ctrl-label {

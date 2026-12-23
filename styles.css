@@ -962,6 +962,24 @@ html[lang="te"] .signature-wrap {
   white-space: nowrap;
 }
 
+/* Give Telugu control labels extra clarity, breathing room & Noto Serif Telugu font */
+@media (min-width: 621px) and (min-height: 541px) {
+  html[lang="te"] .controls:not(.collapsed) {
+    width: 94px;
+  }
+}
+
+html[lang="te"] .ctrl-btn {
+  font-family: "Noto Serif Telugu", "Kohinoor Telugu", "Nirmala UI", sans-serif;
+}
+
+html[lang="te"] .ctrl-label {
+  font-size: 0.70rem;
+  line-height: 1.48;
+  letter-spacing: 0;
+  opacity: 0.94;
+}
+
 .ctrl-sep {
   height: 1px;
   width: 70%;

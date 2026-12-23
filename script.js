@@ -1,35 +1,131 @@
 /* ==========================================================================
-   He Had No Crown — Live Interactive Christmas Card
-   Zero-dependency vanilla JS:
-     1. Exact verbatim letter typing engine with human cadence & nib cursor
-     2. Interactive 60fps Canvas snowfall (3 depth planes, wind, tap bursts)
-     3. Gentle 3D parallax card tilt & sheen
-     4. Twinkling fairy lights, speed/replay/full-text/share controls
+   He Had No Crown — Live Interactive Christmas Card (v4)
+   Features:
+     1. Bilingual English & Telugu letter with bold crimson Christ highlights
+     2. Human-paced typewriter engine (handles inline <strong> tokens cleanly)
+     3. True stroke-by-stroke SVG calligraphy signature animation + live nib dot
+     4. Multi-plane interactive snowfall BEHIND the note (zero snow on the text)
+     5. Dynamic zero-scroll auto-fit scaling (binary search largest crisp scale)
+     6. Right-side vertically stacked controls (no keyboard shortcuts bound)
    ========================================================================== */
 
 (() => {
   "use strict";
 
-  // Verbatim text transcribed from the uploaded Christmas letter image
-  const LETTER_TITLE = [
-    "He had no crown, yet He was the",
-    "King of Heaven and Earth."
-  ];
+  // [[...]] marks explicit mentions of Christ / Jesus Christ (క్రీస్తు / యేసు క్రీస్తు)
+  // rendered live in bold crimson (#9c1c29)
+  const CONTENT = {
+    en: {
+      htmlLang: "en",
+      pageTitle: "He Had No Crown — A Christmas Letter",
+      switchBtnCode: "తె",
+      switchBtnLabel: "తెలుగు",
+      switchAria: "Switch to Telugu",
+      toastSwitched: "Language: English",
+      toastReplay: "Replaying letter",
+      toastFull: "Showing full letter",
+      toastSpeed: (l) => `Speed: ${l}`,
+      toastSnow: (l) => (l ? `Snow: ${l}` : "Snow paused"),
+      toastLights: (on) => (on ? "Fairy lights on" : "Fairy lights off"),
+      playLabel: "Play",
+      pauseLabel: "Pause",
+      resumeLabel: "Resume",
+      replayLabel: "Replay",
+      fullLabel: "Full",
+      speedTextLabel: "Speed",
+      lightsLabel: "Lights",
+      snowLabels: { gentle: "Snow", flurry: "Flurry", off: "Off" },
+      title: [
+        "He had no crown, yet He was the",
+        "King of Heaven and Earth."
+      ],
+      paragraphs: [
+        "He was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to [[Christ]] Himself.",
+        "A prince\u2019s birth is celebrated with grandeur, but this Babe had no crib to sleep in and no house to dwell in.",
+        "Mary and Joseph welcomed Him in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.",
+        "But the signs began to show.",
+        "Wise men travelled from afar, bringing gifts and bowing before Him, and the people who called Him the Messiah marked the crowning of a true King, a true Savior, and a true Redeemer. The One who could not withstand the death of someone close to Him wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same Babe of Bethlehem knew what lay ahead of Him.",
+        "He knew that one day, many who welcomed Him would turn away. He knew that He would be rejected, betrayed, and left to suffer alone. He knew that victory over death and the grave would come at an unimaginable cost of Him bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by Him now inflicted upon him, And O\u2019 how merciful He was to drink from the bitter cup to know how to succor us fully.",
+        "By paying the price of sin and death, He owned us, and by giving up our sins, we can owe Him.",
+        "The birth of [[Christ]] is silent, warm, and precise, and it is for you, from your loving Heavenly Father.",
+        "I share these things in the glorious name of [[Jesus Christ]]. Amen.",
+        "If you are reading this letter, I just want you to know that you are someone I have cared for, loved, and been blessed to associate with through [[Christ]]. I wish you a very, very Merry Christmas."
+      ]
+    },
+    te: {
+      htmlLang: "te",
+      pageTitle: "ఆయనకు కిరీటం లేదు — క్రిస్మస్ లేఖ",
+      switchBtnCode: "EN",
+      switchBtnLabel: "English",
+      switchAria: "Switch to English",
+      toastSwitched: "భాష: తెలుగు",
+      toastReplay: "లేఖ మళ్ళీ ప్రారంభమవుతోంది",
+      toastFull: "పూర్తి లేఖ చూపుతోంది",
+      toastSpeed: (l) => `వేగం: ${l}`,
+      toastSnow: (l) => (l ? `మంచు: ${l}` : "మంచు ఆపివేయబడింది"),
+      toastLights: (on) => (on ? "దీపాలు ఆన్" : "దీపాలు ఆఫ్"),
+      playLabel: "ప్లే",
+      pauseLabel: "ఆపు",
+      resumeLabel: "సాగించు",
+      replayLabel: "మళ్ళీ",
+      fullLabel: "పూర్తి",
+      speedTextLabel: "వేగం",
+      lightsLabel: "దీపాలు",
+      snowLabels: { gentle: "మంచు", flurry: "ఎక్కువ", off: "ఆఫ్" },
+      title: [
+        "ఆయనకు కిరీటం లేదు, అయినా ఆయన",
+        "పరలోక భూలోకాలకు రాజు."
+      ],
+      paragraphs: [
+        "ఆయన సేవ పొందుటకు కాదు, సేవ చేయుటకు మన మధ్యకు వచ్చిన మనిషి; మన బాధలకు దూరంగా నిలబడటానికి కాదు, మన వేదనలను, దుఃఖాలను, బలహీనతలను, శ్రమలను అర్థం చేసుకుంటూ మనతో పాటు వాటిని అనుభవించడానికి వచ్చినవాడు. ఒక్క క్షణం ఆగి మన ఆలోచనలను [[క్రీస్తు]] వైపే మళ్లించాలి.",
+        "ఒక రాజకుమారుని జన్మ వైభవంగా జరుపుకుంటారు, కానీ ఈ శిశువుకు పడుకోవడానికి తొట్టి లేదు, నివసించడానికి ఇల్లు లేదు.",
+        "మరియ, యోసేపులు అత్యంత వినయపూర్వకమైన పరిస్థితుల్లో ఆయనను ఆహ్వానించారు. అప్పుడే జరిగిన ఆ మహా సంఘటన యొక్క గొప్పతనాన్ని వారు ఇంకా గ్రహించలేకపోయి ఉండవచ్చు.",
+        "కానీ ఆ సూచనలు కనిపించడం మొదలయ్యాయి.",
+        "జ్ఞానులు దూరదేశాల నుండి వచ్చి, కానుకలు తెచ్చి ఆయన ముందు సాగిలపడ్డారు. ఆయనను మెస్సీయా అని పిలిచిన ప్రజలు ఒక నిజమైన రాజును, నిజమైన రక్షకుడిని, నిజమైన విమోచకుడిని కిరీటాభిషేకం చేశారు. తనకు సన్నిహితుని మరణాన్ని తట్టుకోలేక కన్నీరు కార్చి, లాజరును మృతులలో నుండి లేపమని పరలోకపు తండ్రిని ప్రార్థించినవాడు ఆయనే. అయినప్పటికీ, బేత్లెహేములోని ఈ శిశువుకు తన ముందు ఏమి వేచి ఉందో తెలుసు.",
+        "ఒకరోజు తనను ఆహ్వానించిన చాలామంది తనను విడిచి వెళ్తారని ఆయనకు తెలుసు. తాను తిరస్కరించబడతానని, ద్రోహానికి గురవుతానని, ఒంటరిగా బాధపడాల్సి వస్తుందని ఆయనకు తెలుసు. మరణంపై, సమాధిపై విజయం సాధించడానికి మానవాళి యొక్క ప్రతి పాపాన్ని, ప్రతి దుఃఖాన్ని, ప్రతి బాధను, ప్రతి శ్రమను తనపై వేసుకుని, ప్రతి రంధ్రం నుండి రక్తం కారుస్తూ భరించాల్సిన ఊహించలేని మూల్యం చెల్లించాలని, ఆయన సృష్టించిన ప్రతి ఆనందాన్ని సైతం తనపై మోసుకోవాల్సి ఉంటుందని ఆయనకు తెలుసు. ఓహో! మనల్ని సంపూర్ణంగా ఆదరించడం ఎలాగో తెలుసుకోవడానికి ఆ చేదు గిన్నెను త్రాగడానికి ఆయన ఎంత దయామయుడు!",
+        "పాపం మరియు మరణపు వెలను చెల్లించి, ఆయన మనల్ని తన సొంతం చేసుకున్నాడు; మన పాపాలను విడిచిపెట్టడం ద్వారా, మనము ఆయనకు రుణపడి ఉండగలము.",
+        "[[క్రీస్తు]] జన్మ నిశ్శబ్దమైనది, వెచ్చనైనది, ఖచ్చితమైనది — అది మీ కోసం, మీ ప్రేమగల పరలోకపు తండ్రి నుండి.",
+        "ఈ విషయాలను [[యేసు క్రీస్తు]] యొక్క మహిమగల నామంలో పంచుకుంటున్నాను. ఆమేన్.",
+        "మీరు ఈ లేఖను చదువుతున్నారంటే, [[క్రీస్తు]] ద్వారా నేను శ్రద్ధ వహించి, ప్రేమించి, సహవాసం చేయడానికి ఆశీర్వదించబడిన వ్యక్తి మీరని మీకు తెలియాలని కోరుకుంటున్నాను. మీకు ఎంతో, ఎంతో ఆనందకరమైన క్రిస్మస్ శుభాకాంక్షలు."
+      ]
+    }
+  };
 
-  const LETTER_PARAGRAPHS = [
-    "He was a man who came among us, not to be served, but to serve; not to stand apart from our suffering, but to experience it alongside us, understanding our pains, our sorrows, our weaknesses, and our afflictions. And we should pause for a moment and turn our thoughts to Christ Himself.",
-    "A prince\u2019s birth is celebrated with grandeur, but this Babe had no crib to sleep in and no house to dwell in.",
-    "Mary and Joseph welcomed Him in the humblest of circumstances. Perhaps they could not yet comprehend the magnitude of what had just happened.",
-    "But the signs began to show.",
-    "Wise men travelled from afar, bringing gifts and bowing before Him, and the people who called Him the Messiah marked the crowning of a true King, a true Savior, and a true Redeemer. The One who could not withstand the death of someone close to Him wept and prayed to the Father in Heaven to resurrect Lazarus from the dead. And yet, this same Babe of Bethlehem knew what lay ahead of Him.",
-    "He knew that one day, many who welcomed Him would turn away. He knew that He would be rejected, betrayed, and left to suffer alone. He knew that victory over death and the grave would come at an unimaginable cost of Him bleeding from every pore suffering every sin, every sorrow, every pain, and every affliction of humanity and Yet every joy which ever was created by Him now inflicted upon him, And O\u2019 how merciful He was to drink from the bitter cup to know how to succor us fully.",
-    "By paying the price of sin and death, He owned us, and by giving up our sins, we can owe Him.",
-    "The birth of Christ is silent, warm, and precise, and it is for you, from your loving Heavenly Father.",
-    "I share these things in the glorious name of Jesus Christ. Amen.",
-    "If you are reading this letter, I just want you to know that you are someone I have cared for, loved, and been blessed to associate with through Christ. I wish you a very, very Merry Christmas."
-  ];
+  // Parse [[...]] into rich segments so highlighted Christ words type live in bold crimson
+  function parseSegments(raw) {
+    const out = [];
+    const re = /\[\[([^\]]+)\]\]/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+      if (m.index > last) out.push({ text: raw.slice(last, m.index), hl: false });
+      out.push({ text: m[1], hl: true });
+      last = re.lastIndex;
+    }
+    if (last < raw.length) out.push({ text: raw.slice(last), hl: false });
+    return out;
+  }
+
+  function renderRichFull(container, raw) {
+    container.textContent = "";
+    const segs = parseSegments(raw);
+    for (const seg of segs) {
+      if (seg.hl) {
+        const s = document.createElement("strong");
+        s.className = "christ-hl";
+        s.textContent = seg.text;
+        container.appendChild(s);
+      } else {
+        container.appendChild(document.createTextNode(seg.text));
+      }
+    }
+  }
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const params = new URLSearchParams(window.location.search);
+
+  let currentLang = params.get("lang") === "te" ? "te" : "en";
 
   // DOM references
   const cardStage = document.getElementById("cardStage");
@@ -39,96 +135,34 @@
   const titleLine2 = document.getElementById("titleLine2");
   const ornament = document.getElementById("ornament");
   const letterBody = document.getElementById("letterBody");
-  const signatureWrap = document.getElementById("signatureWrap");
   const toastEl = document.getElementById("toast");
 
+  const sigPathEls = Array.from(document.querySelectorAll("#sigMaskPaths path"));
+  const sigNib = document.getElementById("sigNib");
+
+  const btnLang = document.getElementById("btnLang");
+  const langCode = document.getElementById("langCode");
+  const langLabel = document.getElementById("langLabel");
   const btnPlayPause = document.getElementById("btnPlayPause");
   const playPauseLabel = document.getElementById("playPauseLabel");
   const iconPause = btnPlayPause.querySelector(".icon-pause");
   const iconPlay = btnPlayPause.querySelector(".icon-play");
   const btnReplay = document.getElementById("btnReplay");
+  const replayLabel = document.getElementById("replayLabel");
   const btnFull = document.getElementById("btnFull");
+  const fullLabel = document.getElementById("fullLabel");
   const btnSpeed = document.getElementById("btnSpeed");
   const speedLabel = document.getElementById("speedLabel");
+  const speedTextLabel = document.getElementById("speedTextLabel");
   const btnSnow = document.getElementById("btnSnow");
   const snowLabel = document.getElementById("snowLabel");
   const btnLights = document.getElementById("btnLights");
-  const btnShare = document.getElementById("btnShare");
+  const lightsLabel = document.getElementById("lightsLabel");
 
-  // ========================================================================
-  // 1b. Dynamic Zero-Scroll Auto-Fit (binary search largest crisp scale)
-  // ========================================================================
-  function fitCard() {
-    // Save live typing state so measuring causes zero flicker or reset
-    const prevT1 = titleLine1.textContent;
-    const prevT2 = titleLine2.textContent;
-    const prevOrnClass = ornament.className;
-    const prevP = pNodes.map(({ span }) => span.textContent);
-    const prevSigClass = signatureWrap.className;
-    const caretParent = caret.parentNode;
-    const caretNext = caret.nextSibling;
-    if (caretParent) caret.remove();
-
-    // Populate complete letter synchronously to measure true final height
-    titleLine1.textContent = LETTER_TITLE[0];
-    titleLine2.textContent = LETTER_TITLE[1];
-    ornament.className = "ornament drawn instant";
-    LETTER_PARAGRAPHS.forEach((txt, i) => { pNodes[i].span.textContent = txt; });
-    signatureWrap.className = "signature-wrap revealed";
-    letterCard.style.minHeight = "";
-
-    const cs = getComputedStyle(scene);
-    const availH = Math.max(
-      260,
-      scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-    );
-
-    const rootStyle = document.documentElement.style;
-    const fitsAt = (s) => {
-      rootStyle.setProperty("--fit", s.toFixed(4));
-      const h = letterCard.getBoundingClientRect().height;
-      const l1 = titleLine1.getClientRects().length;
-      const l2 = titleLine2.getClientRects().length;
-      return h <= availH && l1 <= 1 && l2 <= 1;
-    };
-
-    // Binary search largest scale where whole letter fits zero-scroll + 2-line headline
-    let lo = 0.42;
-    let hi = 1.18;
-    if (!fitsAt(lo)) {
-      rootStyle.setProperty("--fit", "0.40");
-    } else {
-      for (let i = 0; i < 12; i++) {
-        const mid = (lo + hi) * 0.5;
-        if (fitsAt(mid)) lo = mid;
-        else hi = mid;
-      }
-      rootStyle.setProperty("--fit", (lo * 0.985).toFixed(4));
-    }
-
-    // Lock final height so the sheet stays completely still while text types in
-    const finalH = Math.min(availH, Math.ceil(letterCard.getBoundingClientRect().height));
-    letterCard.style.minHeight = `${finalH}px`;
-
-    // Restore live typing state
-    titleLine1.textContent = prevT1;
-    titleLine2.textContent = prevT2;
-    ornament.className = prevOrnClass;
-    pNodes.forEach(({ span }, i) => { span.textContent = prevP[i]; });
-    signatureWrap.className = prevSigClass;
-    if (caretParent) caretParent.insertBefore(caret, caretNext);
-  }
-
-  let fitTimer = null;
-  function scheduleFit() {
-    clearTimeout(fitTimer);
-    fitTimer = setTimeout(fitCard, 90);
-  }
-
-  // Create paragraph DOM elements up front
-  const pNodes = LETTER_PARAGRAPHS.map((_, idx) => {
+  // Create 10 reusable paragraph elements up front
+  const pNodes = CONTENT.en.paragraphs.map(() => {
     const p = document.createElement("p");
-    p.className = idx === LETTER_PARAGRAPHS.length - 1 ? "letter-p last-p" : "letter-p";
+    p.className = "letter-p";
     const span = document.createElement("span");
     p.appendChild(span);
     letterBody.appendChild(p);
@@ -141,7 +175,91 @@
   caret.setAttribute("aria-hidden", "true");
 
   // ========================================================================
-  // 1. Typing State Machine
+  // 1. Stroke-by-Stroke Handwritten Signature Animation Engine
+  // ========================================================================
+  const sigLengths = sigPathEls.map((el) => {
+    const len = Math.max(1, el.getTotalLength());
+    el.style.strokeDasharray = `${len}`;
+    el.style.strokeDashoffset = `${len}`;
+    return len;
+  });
+  const sigTotalLen = sigLengths.reduce((a, b) => a + b, 0);
+  // Subtle pen-lift pause (ms equivalent) between disconnected strokes
+  const SIG_DRAW_MS = 2850;
+  let sigRafId = null;
+  let sigStartTime = 0;
+
+  function stopSigAnim() {
+    if (sigRafId !== null) {
+      cancelAnimationFrame(sigRafId);
+      sigRafId = null;
+    }
+    sigNib.setAttribute("opacity", "0");
+  }
+
+  function resetSignature() {
+    stopSigAnim();
+    sigPathEls.forEach((el, i) => {
+      el.style.strokeDashoffset = `${sigLengths[i]}`;
+    });
+  }
+
+  function revealSignatureInstant() {
+    stopSigAnim();
+    sigPathEls.forEach((el) => {
+      el.style.strokeDashoffset = "0";
+    });
+  }
+
+  function animateSignatureWrite() {
+    resetSignature();
+    sigStartTime = performance.now();
+
+    function frame(now) {
+      const t = Math.min(1, (now - sigStartTime) / SIG_DRAW_MS);
+      // Gentle natural ease across the whole signature
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      let targetDist = eased * sigTotalLen;
+
+      let activeEl = null;
+      let activeLocal = 0;
+      for (let i = 0; i < sigPathEls.length; i++) {
+        const len = sigLengths[i];
+        if (targetDist >= len) {
+          sigPathEls[i].style.strokeDashoffset = "0";
+          targetDist -= len;
+        } else if (targetDist > 0) {
+          sigPathEls[i].style.strokeDashoffset = `${len - targetDist}`;
+          activeEl = sigPathEls[i];
+          activeLocal = targetDist;
+          targetDist = 0;
+        } else {
+          sigPathEls[i].style.strokeDashoffset = `${len}`;
+        }
+      }
+
+      if (activeEl && t < 0.995) {
+        const pt = activeEl.getPointAtLength(activeLocal);
+        sigNib.setAttribute("cx", pt.x.toFixed(1));
+        sigNib.setAttribute("cy", pt.y.toFixed(1));
+        sigNib.setAttribute("opacity", "0.96");
+      } else {
+        sigNib.setAttribute("opacity", "0");
+      }
+
+      if (t < 1) {
+        sigRafId = requestAnimationFrame(frame);
+      } else {
+        sigRafId = null;
+        revealSignatureInstant();
+      }
+    }
+
+    sigRafId = requestAnimationFrame(frame);
+  }
+
+  // ========================================================================
+  // 2. Typing State Machine (with live bold crimson Christ segments)
   // ========================================================================
   const SPEEDS = [
     { label: "1\u00d7", mult: 1.0 },
@@ -150,53 +268,72 @@
     { label: "0.6\u00d7", mult: 1.65 }
   ];
   let speedIdx = 0;
-
-  // Build ordered typing steps: title1, title2, ornament, p0..pN, signature
-  const steps = [
-    { kind: "text", el: titleLine1, text: LETTER_TITLE[0], baseMs: 42, isTitle: true, pauseAfter: 160 },
-    { kind: "text", el: titleLine2, text: LETTER_TITLE[1], baseMs: 42, isTitle: true, pauseAfter: 320 },
-    { kind: "ornament", pauseAfter: 620 },
-    ...LETTER_PARAGRAPHS.map((text, i) => ({
-      kind: "text",
-      el: pNodes[i].span,
-      text,
-      baseMs: 22,
-      isTitle: false,
-      pauseAfter: i === LETTER_PARAGRAPHS.length - 1 ? 520 : 340
-    })),
-    { kind: "signature" }
-  ];
-
+  let steps = [];
   let stepIndex = 0;
+  let segIndex = 0;
   let charIndex = 0;
+  let activeSegNode = null;
   let isPaused = false;
   let isFinished = false;
   let timerId = null;
+
+  function buildSteps(lang) {
+    const c = CONTENT[lang];
+    return [
+      { kind: "text", el: titleLine1, segs: [{ text: c.title[0], hl: false }], baseMs: lang === "te" ? 36 : 42, isTitle: true, pauseAfter: 160 },
+      { kind: "text", el: titleLine2, segs: [{ text: c.title[1], hl: false }], baseMs: lang === "te" ? 36 : 42, isTitle: true, pauseAfter: 300 },
+      { kind: "ornament", pauseAfter: 580 },
+      ...c.paragraphs.map((raw, i) => ({
+        kind: "text",
+        el: pNodes[i].span,
+        segs: parseSegments(raw),
+        baseMs: lang === "te" ? 20 : 22,
+        isTitle: false,
+        pauseAfter: i === c.paragraphs.length - 1 ? 460 : 310
+      })),
+      { kind: "signature" }
+    ];
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2100);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  }
+
+  function applyLangChrome() {
+    const c = CONTENT[currentLang];
+    document.documentElement.lang = c.htmlLang;
+    document.title = c.pageTitle;
+    langCode.textContent = c.switchBtnCode;
+    langLabel.textContent = c.switchBtnLabel;
+    btnLang.setAttribute("aria-label", c.switchAria);
+    replayLabel.textContent = c.replayLabel;
+    fullLabel.textContent = c.fullLabel;
+    speedTextLabel.textContent = c.speedTextLabel;
+    lightsLabel.textContent = c.lightsLabel;
+    snowLabel.textContent = c.snowLabels[SNOW_MODES[snowModeIdx].key];
+    updatePlayPauseUI();
   }
 
   function updatePlayPauseUI() {
+    const c = CONTENT[currentLang];
     if (isFinished) {
-      playPauseLabel.textContent = "Play";
+      playPauseLabel.textContent = c.playLabel;
       iconPause.setAttribute("hidden", "");
       iconPlay.removeAttribute("hidden");
       btnPlayPause.setAttribute("aria-label", "Play letter again");
-      btnPlayPause.disabled = false;
       return;
     }
     if (isPaused) {
-      playPauseLabel.textContent = "Resume";
+      playPauseLabel.textContent = c.resumeLabel;
       iconPause.setAttribute("hidden", "");
       iconPlay.removeAttribute("hidden");
       btnPlayPause.setAttribute("aria-label", "Resume typing");
       caret.classList.add("paused");
     } else {
-      playPauseLabel.textContent = "Pause";
+      playPauseLabel.textContent = c.pauseLabel;
       iconPause.removeAttribute("hidden");
       iconPlay.setAttribute("hidden", "");
       btnPlayPause.setAttribute("aria-label", "Pause typing");
@@ -212,12 +349,12 @@
   }
 
   function delayForChar(ch, baseMs) {
-    const jitter = (Math.random() - 0.5) * 14;
+    const jitter = (Math.random() - 0.5) * 12;
     let ms = baseMs + jitter;
-    if (ch === "." || ch === "!" || ch === "?") ms += 240;
-    else if (ch === ";" || ch === ":") ms += 170;
-    else if (ch === ",") ms += 110;
-    else if (ch === " ") ms *= 0.72;
+    if (ch === "." || ch === "!" || ch === "?") ms += 220;
+    else if (ch === ";" || ch === ":" || ch === "\u2014") ms += 160;
+    else if (ch === ",") ms += 105;
+    else if (ch === " ") ms *= 0.7;
     return Math.max(8, Math.round(ms * SPEEDS[speedIdx].mult));
   }
 
@@ -230,9 +367,7 @@
   function attachCaret(step) {
     caret.className = step.isTitle ? "caret" : "caret ink-body";
     if (isPaused) caret.classList.add("paused");
-    if (step.el.nextSibling !== caret) {
-      step.el.after(caret);
-    }
+    if (step.el.nextSibling !== caret) step.el.after(caret);
   }
 
   function tick() {
@@ -248,71 +383,94 @@
       caret.remove();
       ornament.classList.add("drawn");
       stepIndex++;
+      segIndex = 0;
       charIndex = 0;
+      activeSegNode = null;
       scheduleNext(Math.round(step.pauseAfter * SPEEDS[speedIdx].mult));
       return;
     }
 
     if (step.kind === "signature") {
       caret.remove();
-      signatureWrap.classList.remove("revealed");
-      // Force reflow so replay restarts animation cleanly
-      void signatureWrap.offsetWidth;
-      signatureWrap.classList.add("writing");
-      // Trigger a soft celebratory snow flutter near the signature corner
-      const rect = signatureWrap.getBoundingClientRect();
-      spawnBurst(rect.left + rect.width * 0.45, rect.top + rect.height * 0.45, 22, true);
+      animateSignatureWrite();
       finishTyping(false);
       return;
     }
 
-    // Text step
     attachCaret(step);
-    const ch = step.text[charIndex];
-    step.el.textContent += ch;
+    const seg = step.segs[segIndex];
+    if (!activeSegNode) {
+      if (seg.hl) {
+        const strong = document.createElement("strong");
+        strong.className = "christ-hl";
+        step.el.appendChild(strong);
+        activeSegNode = strong;
+      } else {
+        const tn = document.createTextNode("");
+        step.el.appendChild(tn);
+        activeSegNode = tn;
+      }
+    }
+
+    // Advance by one Unicode code point (prevents splitting surrogate pairs)
+    const ch = Array.from(seg.text)[charIndex];
+    if (activeSegNode.nodeType === Node.TEXT_NODE) {
+      activeSegNode.nodeValue += ch;
+    } else {
+      activeSegNode.textContent += ch;
+    }
     charIndex++;
 
-    if (charIndex >= step.text.length) {
-      stepIndex++;
+    const segLen = Array.from(seg.text).length;
+    if (charIndex >= segLen) {
+      segIndex++;
       charIndex = 0;
-      scheduleNext(Math.round(step.pauseAfter * SPEEDS[speedIdx].mult));
-    } else {
-      scheduleNext(delayForChar(ch, step.baseMs));
+      activeSegNode = null;
+      if (segIndex >= step.segs.length) {
+        stepIndex++;
+        segIndex = 0;
+        scheduleNext(Math.round(step.pauseAfter * SPEEDS[speedIdx].mult));
+        return;
+      }
     }
+    scheduleNext(delayForChar(ch, step.baseMs));
   }
 
   function finishTyping(instant) {
     clearTimer();
     isFinished = true;
     isPaused = false;
+    activeSegNode = null;
     caret.remove();
     if (instant) {
-      titleLine1.textContent = LETTER_TITLE[0];
-      titleLine2.textContent = LETTER_TITLE[1];
+      const c = CONTENT[currentLang];
+      titleLine1.textContent = c.title[0];
+      titleLine2.textContent = c.title[1];
       ornament.classList.add("drawn", "instant");
-      LETTER_PARAGRAPHS.forEach((txt, i) => {
-        pNodes[i].span.textContent = txt;
-      });
-      signatureWrap.classList.remove("writing");
-      signatureWrap.classList.add("revealed");
+      c.paragraphs.forEach((raw, i) => renderRichFull(pNodes[i].span, raw));
+      revealSignatureInstant();
     }
     updatePlayPauseUI();
   }
 
   function resetAndStart() {
     clearTimer();
+    steps = buildSteps(currentLang);
     stepIndex = 0;
+    segIndex = 0;
     charIndex = 0;
+    activeSegNode = null;
     isPaused = false;
     isFinished = false;
     titleLine1.textContent = "";
     titleLine2.textContent = "";
     ornament.classList.remove("drawn", "instant");
     pNodes.forEach(({ span }) => { span.textContent = ""; });
-    signatureWrap.classList.remove("writing", "revealed");
+    resetSignature();
     caret.remove();
+    fitCard();
     updatePlayPauseUI();
-    scheduleNext(340);
+    scheduleNext(300);
   }
 
   function togglePause() {
@@ -327,15 +485,81 @@
   }
 
   // ========================================================================
-  // 2. Interactive 60fps Snowfall Canvas
+  // 3. Dynamic Zero-Scroll Auto-Fit (works seamlessly for English & Telugu)
+  // ========================================================================
+  function fitCard() {
+    const prevT1 = titleLine1.textContent;
+    const prevT2 = titleLine2.textContent;
+    const prevOrnClass = ornament.className;
+    const prevPHtml = pNodes.map(({ span }) => span.innerHTML);
+    const prevSigOffsets = sigPathEls.map((el) => el.style.strokeDashoffset);
+    const caretParent = caret.parentNode;
+    const caretNext = caret.nextSibling;
+    if (caretParent) caret.remove();
+
+    const c = CONTENT[currentLang];
+    titleLine1.textContent = c.title[0];
+    titleLine2.textContent = c.title[1];
+    ornament.className = "ornament drawn instant";
+    c.paragraphs.forEach((raw, i) => renderRichFull(pNodes[i].span, raw));
+    letterCard.style.minHeight = "";
+
+    const cs = getComputedStyle(scene);
+    const availH = Math.max(
+      240,
+      scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    );
+
+    const rootStyle = document.documentElement.style;
+    const fitsAt = (s) => {
+      rootStyle.setProperty("--fit", s.toFixed(4));
+      const h = letterCard.getBoundingClientRect().height;
+      const l1 = titleLine1.getClientRects().length;
+      const l2 = titleLine2.getClientRects().length;
+      return h <= availH && l1 <= 1 && l2 <= 1;
+    };
+
+    let lo = 0.36;
+    let hi = 1.16;
+    if (!fitsAt(lo)) {
+      rootStyle.setProperty("--fit", "0.35");
+    } else {
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (fitsAt(mid)) lo = mid;
+        else hi = mid;
+      }
+      rootStyle.setProperty("--fit", (lo * 0.985).toFixed(4));
+    }
+
+    const finalH = Math.min(availH, Math.ceil(letterCard.getBoundingClientRect().height));
+    letterCard.style.minHeight = `${finalH}px`;
+
+    // Restore live typing state cleanly
+    titleLine1.textContent = prevT1;
+    titleLine2.textContent = prevT2;
+    ornament.className = prevOrnClass;
+    pNodes.forEach(({ span }, i) => { span.innerHTML = prevPHtml[i]; });
+    sigPathEls.forEach((el, i) => { el.style.strokeDashoffset = prevSigOffsets[i]; });
+    if (caretParent) caretParent.insertBefore(caret, caretNext);
+  }
+
+  let fitTimer = null;
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitCard, 90);
+  }
+
+  // ========================================================================
+  // 4. Interactive 60fps Snowfall Canvas (STRICTLY BEHIND the letter note)
   // ========================================================================
   const canvas = document.getElementById("snow-canvas");
   const ctx = canvas.getContext("2d", { alpha: true });
 
   const SNOW_MODES = [
-    { key: "gentle", label: "Snow", count: 74, speed: 1.0, active: true },
-    { key: "flurry", label: "Flurry", count: 148, speed: 1.48, active: true },
-    { key: "off", label: "Off", count: 0, speed: 0, active: false }
+    { key: "gentle", count: 86, speed: 1.0, active: true },
+    { key: "flurry", count: 168, speed: 1.48, active: true },
+    { key: "off", count: 0, speed: 0, active: false }
   ];
   let snowModeIdx = prefersReducedMotion ? 2 : 0;
 
@@ -348,7 +572,8 @@
   let pointerY = -9999;
   let windTarget = 0;
   let windCurrent = 0;
-  let hintFaded = false;
+  let rafSnowId = null;
+  let rafParId = null;
 
   function resizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -360,14 +585,14 @@
   }
 
   function createFlake(randomY) {
-    const layer = Math.random(); // 0..1 depth: back bokeh -> mid -> foreground crisp crystal
-    const isCrystal = layer > 0.86;
+    const layer = Math.random();
+    const isCrystal = layer > 0.84;
     const isBokeh = layer < 0.28;
     const radius = isCrystal
-      ? 3.8 + Math.random() * 3.4
+      ? 4.0 + Math.random() * 3.6
       : isBokeh
-        ? 1.4 + Math.random() * 2.2
-        : 1.8 + Math.random() * 2.4;
+        ? 1.5 + Math.random() * 2.2
+        : 1.9 + Math.random() * 2.4;
 
     return {
       x: Math.random() * (width + 80) - 40,
@@ -380,7 +605,7 @@
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI,
       rotSpeed: (Math.random() - 0.5) * 0.018,
-      alpha: isBokeh ? 0.24 + Math.random() * 0.22 : isCrystal ? 0.66 + Math.random() * 0.28 : 0.42 + Math.random() * 0.36,
+      alpha: isBokeh ? 0.26 + Math.random() * 0.24 : isCrystal ? 0.72 + Math.random() * 0.25 : 0.48 + Math.random() * 0.34,
       isCrystal,
       warm: Math.random() < 0.24
     };
@@ -400,7 +625,7 @@
     ctx.strokeStyle = warm
       ? `rgba(255, 244, 214, ${alpha})`
       : `rgba(255, 253, 250, ${alpha})`;
-    ctx.lineWidth = Math.max(0.85, r * 0.16);
+    ctx.lineWidth = Math.max(0.9, r * 0.16);
     ctx.lineCap = "round";
     for (let i = 0; i < 6; i++) {
       ctx.rotate(Math.PI / 3);
@@ -417,24 +642,24 @@
     ctx.restore();
   }
 
-  function spawnBurst(cx, cy, count, golden) {
-    if (SNOW_MODES[snowModeIdx].key === "off" && !golden) return;
+  function spawnBurst(cx, cy, count) {
+    if (SNOW_MODES[snowModeIdx].key === "off") return;
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
       const spd = 0.8 + Math.random() * 3.1;
-      const isStar = Math.random() < 0.34;
+      const isStar = Math.random() < 0.36;
       bursts.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * spd,
         vy: Math.sin(angle) * spd - 0.85,
-        r: isStar ? 3.5 + Math.random() * 3.2 : 1.5 + Math.random() * 2.5,
+        r: isStar ? 3.6 + Math.random() * 3.2 : 1.6 + Math.random() * 2.5,
         life: 1,
         decay: 0.011 + Math.random() * 0.012,
         rot: Math.random() * Math.PI,
         rotSpeed: (Math.random() - 0.5) * 0.06,
         isCrystal: isStar,
-        warm: golden ? Math.random() < 0.72 : Math.random() < 0.35
+        warm: Math.random() < 0.35
       });
     }
   }
@@ -456,7 +681,6 @@
         f.phase += f.swayFreq;
         f.rot += f.rotSpeed;
 
-        // Interactive gentle cursor breeze parting nearby flakes
         const dx = f.x - pointerX;
         const dy = f.y - pointerY;
         const distSq = dx * dx + dy * dy;
@@ -492,7 +716,6 @@
       }
     }
 
-    // Celebratory / interactive click snow bursts
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i];
       b.x += b.vx;
@@ -501,12 +724,10 @@
       b.vx *= 0.985;
       b.rot += b.rotSpeed;
       b.life -= b.decay;
-
       if (b.life <= 0) {
         bursts.splice(i, 1);
         continue;
       }
-
       if (b.isCrystal) {
         drawCrystal(b.x, b.y, b.r, b.rot, b.life * 0.92, b.warm);
       } else {
@@ -522,29 +743,14 @@
     rafSnowId = requestAnimationFrame(animateSnow);
   }
 
-  let rafSnowId = null;
-  let rafParId = null;
-
   // ========================================================================
-  // 3. Gentle 3D Card Parallax & Pointer Wind
+  // 5. Gentle Desktop 3D Parallax & Pointer Wind
   // ========================================================================
   let lastPointerX = null;
-  let tiltTargetX = 0;
-  let tiltTargetY = 0;
-  let tiltCurX = 0;
-  let tiltCurY = 0;
-  let parTargetX = 0;
-  let parTargetY = 0;
-  let parCurX = 0;
-  let parCurY = 0;
-  let bgParTargetX = 0;
-  let bgParTargetY = 0;
-  let bgParCurX = 0;
-  let bgParCurY = 0;
-  let sheenTargetX = 28;
-  let sheenTargetY = 22;
-  let sheenCurX = 28;
-  let sheenCurY = 22;
+  let tiltTargetX = 0, tiltTargetY = 0, tiltCurX = 0, tiltCurY = 0;
+  let parTargetX = 0, parTargetY = 0, parCurX = 0, parCurY = 0;
+  let bgParTargetX = 0, bgParTargetY = 0, bgParCurX = 0, bgParCurY = 0;
+  let sheenTargetX = 28, sheenTargetY = 22, sheenCurX = 28, sheenCurY = 22;
 
   function updateParallax() {
     if (document.hidden) {
@@ -574,8 +780,6 @@
     rafParId = requestAnimationFrame(updateParallax);
   }
 
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
-
   window.addEventListener("pointermove", (e) => {
     pointerX = e.clientX;
     pointerY = e.clientY;
@@ -603,23 +807,18 @@
     pointerX = -9999;
     pointerY = -9999;
     lastPointerX = null;
-    tiltTargetX = 0;
-    tiltTargetY = 0;
-    parTargetX = 0;
-    parTargetY = 0;
-    bgParTargetX = 0;
-    bgParTargetY = 0;
-    sheenTargetX = 28;
-    sheenTargetY = 22;
+    tiltTargetX = 0; tiltTargetY = 0;
+    parTargetX = 0; parTargetY = 0;
+    bgParTargetX = 0; bgParTargetY = 0;
+    sheenTargetX = 28; sheenTargetY = 22;
   });
 
-  // Tap/click anywhere outside controls for a flurry burst
+  // Tap/click on the burgundy backdrop (outside the note & controls) bursts snow
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".controls")) return;
-    spawnBurst(e.clientX, e.clientY, 18, false);
+    if (e.target.closest(".controls") || e.target.closest(".letter-card")) return;
+    spawnBurst(e.clientX, e.clientY, 20);
   });
 
-  // Pause animation loops when tab/in-app browser is backgrounded (saves iPhone battery)
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       if (rafSnowId === null) rafSnowId = requestAnimationFrame(animateSnow);
@@ -628,64 +827,51 @@
   });
 
   // ========================================================================
-  // 4. Controls & Keyboard Shortcuts
+  // 6. Controls (no keyboard shortcuts bound)
   // ========================================================================
+  btnLang.addEventListener("click", () => {
+    currentLang = currentLang === "en" ? "te" : "en";
+    applyLangChrome();
+    if (isFinished) {
+      fitCard();
+      finishTyping(true);
+    } else {
+      resetAndStart();
+    }
+    showToast(CONTENT[currentLang].toastSwitched);
+  });
+
   btnPlayPause.addEventListener("click", togglePause);
+
   btnReplay.addEventListener("click", () => {
     resetAndStart();
-    showToast("Replaying letter");
+    showToast(CONTENT[currentLang].toastReplay);
   });
+
   btnFull.addEventListener("click", () => {
     finishTyping(true);
-    showToast("Showing full letter");
+    showToast(CONTENT[currentLang].toastFull);
   });
+
   btnSpeed.addEventListener("click", () => {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
     speedLabel.textContent = SPEEDS[speedIdx].label;
-    showToast(`Speed: ${SPEEDS[speedIdx].label}`);
+    showToast(CONTENT[currentLang].toastSpeed(SPEEDS[speedIdx].label));
   });
+
   btnSnow.addEventListener("click", () => {
     snowModeIdx = (snowModeIdx + 1) % SNOW_MODES.length;
     const mode = SNOW_MODES[snowModeIdx];
-    snowLabel.textContent = mode.label;
+    snowLabel.textContent = CONTENT[currentLang].snowLabels[mode.key];
     btnSnow.classList.toggle("active", mode.active);
     syncFlakeCount();
-    showToast(mode.active ? `Snow: ${mode.label}` : "Snow paused");
+    showToast(CONTENT[currentLang].toastSnow(mode.active ? snowLabel.textContent : ""));
   });
+
   btnLights.addEventListener("click", () => {
     const on = document.body.classList.toggle("lights-on");
     btnLights.classList.toggle("active", on);
-    showToast(on ? "Fairy lights on" : "Fairy lights off");
-  });
-  btnShare.addEventListener("click", async () => {
-    const shareData = {
-      title: "He Had No Crown — A Christmas Letter",
-      text: "He had no crown, yet He was the King of Heaven and Earth. Merry Christmas!",
-      url: window.location.href
-    };
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-        return;
-      }
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(window.location.href);
-        showToast("Card link copied!");
-      } else {
-        showToast("Copy the URL bar to share");
-      }
-    } catch {
-      // User dismissed native share dialog
-    }
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (e.target.closest("button, input, textarea")) return;
-    if (e.code === "Space") { e.preventDefault(); togglePause(); }
-    else if (e.key === "r" || e.key === "R") { resetAndStart(); }
-    else if (e.key === "f" || e.key === "F") { finishTyping(true); }
-    else if (e.key === "s" || e.key === "S") { btnSnow.click(); }
-    else if (e.key === "l" || e.key === "L") { btnLights.click(); }
+    showToast(CONTENT[currentLang].toastLights(on));
   });
 
   window.addEventListener("resize", () => {
@@ -694,38 +880,40 @@
     scheduleFit();
   });
 
-  // Also handle iOS Safari orientation changes cleanly
   window.addEventListener("orientationchange", () => {
     setTimeout(() => {
       resizeCanvas();
       syncFlakeCount();
       fitCard();
-    }, 200);
+    }, 220);
   });
 
   // ========================================================================
-  // 5. Boot
+  // 7. Boot
   // ========================================================================
+  steps = buildSteps(currentLang);
+  applyLangChrome();
   resizeCanvas();
   syncFlakeCount();
-  fitCard();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitCard);
-  }
-  snowLabel.textContent = SNOW_MODES[snowModeIdx].label;
   btnSnow.classList.toggle("active", SNOW_MODES[snowModeIdx].active);
   speedLabel.textContent = SPEEDS[speedIdx].label;
 
   rafSnowId = requestAnimationFrame(animateSnow);
   if (finePointer) rafParId = requestAnimationFrame(updateParallax);
 
-  const params = new URLSearchParams(window.location.search);
   const startFull = params.has("full") || prefersReducedMotion;
+  fitCard();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      fitCard();
+      if (isFinished) revealSignatureInstant();
+    });
+  }
 
   if (startFull) {
     finishTyping(true);
   } else {
     updatePlayPauseUI();
-    scheduleNext(460);
+    scheduleNext(400);
   }
 })();
